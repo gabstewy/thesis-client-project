@@ -28,11 +28,13 @@ class StudentController extends Controller
         Gate::authorize('viewAny', Student::class);
 
         $search = $this->listSearch($request);
+        $status = $this->listStatus($request);
         $pattern = $search !== null ? $this->likePattern($search) : null;
 
         $students = Student::query()
             ->select(['id', 'user_id', 'student_no', 'first_name', 'last_name', 'contact_no', 'is_active'])
             ->with(['user:id,username,name,is_active,role'])
+            ->when($status !== null, fn (Builder $query) => $query->where('is_active', $status === 'active'))
             ->when($pattern !== null, function (Builder $query) use ($pattern) {
                 $query->where(function (Builder $query) use ($pattern) {
                     $query->where('student_no', 'like', $pattern)
@@ -65,7 +67,7 @@ class StudentController extends Controller
 
         return Inertia::render('admin/students/index', [
             'students' => $students,
-            'filters' => ['search' => $search],
+            'filters' => ['search' => $search, 'status' => $status],
         ]);
     }
 

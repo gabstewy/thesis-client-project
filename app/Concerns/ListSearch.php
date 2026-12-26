@@ -23,6 +23,18 @@ trait ListSearch
     }
 
     /**
+     * The validated active/inactive filter for an admin list page.
+     */
+    protected function listStatus(Request $request): ?string
+    {
+        $validated = $request->validate([
+            'status' => ['nullable', 'in:active,inactive'],
+        ]);
+
+        return $validated['status'] ?? null;
+    }
+
+    /**
      * Escape LIKE/ILIKE wildcards in user input so `%`, `_` and `\` in a
      * search term match literally instead of acting as patterns.
      */

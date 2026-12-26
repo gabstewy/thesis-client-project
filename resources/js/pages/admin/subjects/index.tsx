@@ -10,7 +10,7 @@ import type { Paginated } from '@/types/pagination';
 
 type PageProps = {
     subjects: Paginated<SubjectSummary>;
-    filters: { search: string | null };
+    filters: { search: string | null; status: string | null };
 };
 
 export default function Index({ subjects, filters }: PageProps) {
@@ -33,13 +33,16 @@ export default function Index({ subjects, filters }: PageProps) {
                     action={index().url}
                     search={filters.search}
                     placeholder="Search by code or title…"
+                    status={filters.status}
                 />
 
                 {subjects.total === 0 ? (
                     <p className="empty-state">
                         {filters.search
                             ? `No subjects match “${filters.search}”.`
-                            : 'No subjects yet. Create the first one to get started.'}
+                            : filters.status
+                              ? `No ${filters.status} subjects.`
+                              : 'No subjects yet. Create the first one to get started.'}
                     </p>
                 ) : (
                     <>

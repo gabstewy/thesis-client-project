@@ -52,9 +52,15 @@ class MessageTemplateService
     }
 
     /** @return Collection<int, array<string, mixed>> */
-    public function listing(): Collection
+    public function listing(?string $status = null): Collection
     {
-        return MessageTemplate::query()->orderBy('event')->orderBy('channel')->get()
+        $query = MessageTemplate::query()->orderBy('event')->orderBy('channel');
+
+        if ($status !== null) {
+            $query->where('is_active', $status === 'active');
+        }
+
+        return $query->get()
             ->map(fn (MessageTemplate $template) => [
                 'id' => $template->id,
                 'event' => $template->event,

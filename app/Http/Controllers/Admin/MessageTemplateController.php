@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Concerns\ListSearch;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PreviewMessageTemplateRequest;
 use App\Http\Requests\Admin\UpdateMessageTemplateRequest;
@@ -9,17 +10,25 @@ use App\Models\MessageTemplate;
 use App\Services\Notifications\MessageTemplateService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class MessageTemplateController extends Controller
 {
-    public function index(MessageTemplateService $templates): Response
+    use ListSearch;
+
+    public function index(Request $request, MessageTemplateService $templates): Response
     {
         Gate::authorize('viewAny', MessageTemplate::class);
 
-        return Inertia::render('admin/message-templates/index', ['templates' => $templates->listing()]);
+        $status = $this->listStatus($request);
+
+        return Inertia::render('admin/message-templates/index', [
+            'templates' => $templates->listing($status),
+            'filters' => ['status' => $status],
+        ]);
     }
 
     public function edit(MessageTemplate $messageTemplate, MessageTemplateService $templates): Response

@@ -10,7 +10,7 @@ import type { StudentSummary } from '@/types/student';
 
 type PageProps = {
     students: Paginated<StudentSummary>;
-    filters: { search: string | null };
+    filters: { search: string | null; status: string | null };
 };
 
 export default function Index({ students, filters }: PageProps) {
@@ -33,13 +33,16 @@ export default function Index({ students, filters }: PageProps) {
                     action={index().url}
                     search={filters.search}
                     placeholder="Search by student no. or name…"
+                    status={filters.status}
                 />
 
                 {students.total === 0 ? (
                     <p className="empty-state">
                         {filters.search
                             ? `No students match “${filters.search}”.`
-                            : 'No students yet. Create the first one to get started.'}
+                            : filters.status
+                              ? `No ${filters.status} students.`
+                              : 'No students yet. Create the first one to get started.'}
                     </p>
                 ) : (
                     <>

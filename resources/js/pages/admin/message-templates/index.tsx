@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import Heading from '@/components/heading';
+import ListSearch from '@/components/list-search';
 import StatusBadge from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 
@@ -12,7 +13,13 @@ type TemplateRow = {
     edit_url: string;
 };
 
-export default function Index({ templates }: { templates: TemplateRow[] }) {
+export default function Index({
+    templates,
+    filters,
+}: {
+    templates: TemplateRow[];
+    filters: { status: string | null };
+}) {
     return (
         <>
             <Head title="Message templates" />
@@ -23,9 +30,16 @@ export default function Index({ templates }: { templates: TemplateRow[] }) {
                     description="Wording of in-app and SMS notifications."
                 />
 
+                <ListSearch
+                    action="/admin/message-templates"
+                    status={filters.status}
+                />
+
                 {templates.length === 0 ? (
                     <p className="empty-state">
-                        No templates yet. Run the notification template seeder.
+                        {filters.status
+                            ? `No ${filters.status} templates.`
+                            : 'No templates yet. Run the notification template seeder.'}
                     </p>
                 ) : (
                     <div className="table-wrap">

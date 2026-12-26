@@ -24,10 +24,12 @@ class SubjectController extends Controller
         Gate::authorize('viewAny', Subject::class);
 
         $search = $this->listSearch($request);
+        $status = $this->listStatus($request);
         $pattern = $search !== null ? $this->likePattern($search) : null;
 
         $subjects = Subject::query()
             ->select(['id', 'code', 'title', 'is_active', 'weight_profile_id'])
+            ->when($status !== null, fn (Builder $query) => $query->where('is_active', $status === 'active'))
             ->when($pattern !== null, function (Builder $query) use ($pattern) {
                 $query->where(function (Builder $query) use ($pattern) {
                     $query->where('code', 'like', $pattern)
@@ -47,7 +49,7 @@ class SubjectController extends Controller
 
         return Inertia::render('admin/subjects/index', [
             'subjects' => $subjects,
-            'filters' => ['search' => $search],
+            'filters' => ['search' => $search, 'status' => $status],
         ]);
     }
 

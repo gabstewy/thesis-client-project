@@ -10,7 +10,7 @@ import type { Paginated } from '@/types/pagination';
 
 type PageProps = {
     guardians: Paginated<GuardianSummary>;
-    filters: { search: string | null };
+    filters: { search: string | null; status: string | null };
 };
 
 export default function Index({ guardians, filters }: PageProps) {
@@ -33,13 +33,16 @@ export default function Index({ guardians, filters }: PageProps) {
                     action={index().url}
                     search={filters.search}
                     placeholder="Search by name or username…"
+                    status={filters.status}
                 />
 
                 {guardians.total === 0 ? (
                     <p className="empty-state">
                         {filters.search
                             ? `No guardians match “${filters.search}”.`
-                            : 'No guardians yet. Create the first one to get started.'}
+                            : filters.status
+                              ? `No ${filters.status} guardians.`
+                              : 'No guardians yet. Create the first one to get started.'}
                     </p>
                 ) : (
                     <>

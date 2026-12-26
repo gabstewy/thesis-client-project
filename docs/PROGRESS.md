@@ -81,3 +81,4 @@ Missing: audit log + hardening (Phase 8); deployment docs (Phase 9); API layer (
 - Every guess: ASSUMPTION: comment in code + a line in docs/open-questions.md.
 - A task remains unchecked until the required full verification passes and its conventional commit is created.
 - Decisions (33, including later task decisions) are written into `docs/decisions.md`; a superseded decision is marked, never deleted.
+- Implemented: Added Active/Inactive status filtering to admin student, teacher, guardian, subject, and message-template lists.

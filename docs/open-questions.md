@@ -19,10 +19,76 @@ Format per question:
 - **Assumed for now:** Only `enrolled` exists; no other statuses invented. Code comment: `ASSUMPTION:` in `app/Enums/EnrollmentStatus.php`.
 - **Decided:**
 
-## SMS provider and credentials (Phase 5)?
+## SMS provider, costs, and credentials (Phase 5)?
 
-- **Why it matters:** Notification deliveries need a real gateway later; for now the design uses an SMS gateway interface with a log driver and no real credentials.
+- **Why it matters:** Notification deliveries need a real gateway and budget later; for now the design uses an SMS gateway interface with a log driver and no real credentials.
 - **Assumed for now:** Log driver only; provider chosen before Phase 5 implementation.
+- **Decided:**
+
+## Should students also receive SMS notifications?
+
+- **Why it matters:** Students have account notifications and may have phone numbers, while guardian contact details are also available.
+- **Assumed for now:** Phase 5a sends in-app notifications to both students and active linked guardians. SMS recipients are the student and active linked guardians when a valid phone number is available, per the Phase 5a task.
+- **Decided:**
+
+## Should guardians receive one SMS per subject or a daily digest?
+
+- **Why it matters:** A student may have several class terms posted close together, which can create multiple messages to the same guardian.
+- **Assumed for now:** Send one SMS per recipient and posted term result. No digest aggregation is implemented in Phase 5a.
+- **Decided:**
+
+## What language should notification messages use?
+
+- **Why it matters:** Students and guardians need messages they can understand, and the current user profiles do not store a language preference.
+- **Assumed for now:** Seeded default templates use English. No per-user language selection is implemented in Phase 5a.
+- **Decided:**
+
+## What privacy consent is required for SMS notifications?
+
+- **Why it matters:** SMS includes student grade and status information sent to phone numbers stored on student and guardian profiles.
+- **Assumed for now:** Phase 5a sends only to active linked student and guardian profiles with a valid stored phone number. Explicit consent tracking is not implemented until the school defines its consent policy.
+- **Decided:**
+
+## How should the week-5 grade warning be calculated?
+
+- **Why it matters:** The early warning threshold determines which students and families receive an alert before the first term is complete.
+- **Assumed for now:** Starting 28 days after the current semester begins, check the first grading period. Warn when at least two assessment items have counted scores and the untransmuted initial percentage is below 75. Send one warning per student, subject, and term to the student and active linked guardians. The daily command catches up if it was not run exactly on day 28.
+- **Decided:**
+
+## Should attendance be recorded per subject or by homeroom?
+
+- **Why it matters:** Per-subject marking can produce several marks per student per day, while homeroom marking has one daily record.
+- **Assumed for now:** Per class offering and subject, according to decision 27.
+- **Decided:**
+
+## How should late and excused attendance affect the monthly rate?
+
+- **Why it matters:** Schools may count late and excused days differently when reporting attendance.
+- **Assumed for now:** Late counts as present; excused is excluded from both numerator and denominator, according to decision 28.
+- **Decided:**
+
+## Should an absence send an immediate guardian alert?
+
+- **Why it matters:** An alert changes the timing and volume of guardian messages and could require notification preferences.
+- **Assumed for now:** No immediate alert. Monthly summary only.
+- **Decided:**
+
+## Are weekends or holidays blocked for attendance entry?
+
+- **Why it matters:** The current school calendar has no holiday or class-day model.
+- **Assumed for now:** No weekends or holidays are blocked.
+- **Decided:**
+
+## Should attendance records become locked after a time limit?
+
+- **Why it matters:** Corrections may be needed later, but unrestricted edits weaken auditability.
+- **Assumed for now:** No attendance lock until a school policy is supplied, according to decision 29.
+- **Decided:**
+
+## Should monthly attendance summaries be added to term notification text?
+
+- **Why it matters:** Combining attendance and grades changes notification content and may expose more student information in SMS.
+- **Assumed for now:** Keep monthly attendance summaries separate from term notifications.
 - **Decided:**
 
 ## Can an admin reset the password of a deactivated student?
@@ -160,7 +226,67 @@ Format per question:
 ## Is the final grade (average of the three term grades) shown to parents?
 
 - **Why it matters:** Parent-facing screens (Phase 6 demo web view, later the Android app) need to know whether to display a final grade, term grades only, or both.
-- **Assumed for now:** Nothing displays a final grade yet; no aggregation code exists. Revisit in Phase 3 (aggregation) / Phase 6 (portals).
+- **Assumed for now:** The teacher class summary displays the calculated final grade. The Phase 6 demo portal shows approved term grades only and omits final and provisional averages until parent visibility is decided. Submitted but unapproved grades are hidden.
+- **Decided:**
+
+## After a term is posted, how does a teacher correct a grade?
+
+- **Why it matters:** Posted grades are frozen (decisions 8 and 17). Real classes need corrections (a mis-encoded score).
+- **Assumed for now:** No correction flow. Teachers cannot edit after Submitted; an admin workaround is out of scope.
+- **Decided:**
+
+## How should the provisional final grade be calculated before all three terms are posted?
+
+- **Why it matters:** The class summary can show incomplete year results, but the final grade is defined as the average of all three term grades.
+- **Assumed for now:** Average only the posted term grades, rounded to the nearest whole number with half up. Show no number before the first term is posted and label every result Provisional until all three terms are posted. Code comment: `ASSUMPTION:` in `ClassFinalGradeService`.
+- **Decided:**
+
+## Does a class offering run all three terms? (decision 18)
+
+- **Why it matters:** If SHS subjects are semestral, a class offering would use only some terms.
+- **Assumed for now:** Every class offering uses all top-level periods of its scheme. ASSUMPTION; no semester-specific logic.
+- **Decided:**
+
+## What should the admin notification menu be called?
+
+- **Why it matters:** Admins have both a personal inbox and a management group.
+- **Assumed for now:** The inbox entry reads "My Notifications" for admins and "Notifications" for other roles; the management group is "Notifications".
+- **Decided:**
+
+## Which placeholders may each template event use?
+
+- **Why it matters:** A placeholder without a value would be sent to families as raw text.
+- **Assumed for now:** term_posted and week_warning both allow all seven placeholders.
+- **Decided:**
+
+## How long may in-app templates be?
+
+- **Why it matters:** Long text does not fit the inbox or the title column.
+- **Assumed for now:** Title is required, at most 150 characters; body at most 1000. SMS body is at most 320 before placeholders are filled in, so the sent text can be longer.
+- **Decided:**
+
+## What should happen when a template is switched off?
+
+- **Why it matters:** Switching off the term_posted in-app template stops all term notifications, SMS included. A switched-off SMS template records the delivery as skipped with a misleading "no valid mobile number" reason, and makes queued SMS fail.
+- **Assumed for now:** Allowed, with the existing sending behaviour unchanged.
+- **Decided:**
+
+## Which actions belong in the audit log?
+
+- **Why it matters:** Unlogged actions cannot be investigated later.
+- **Assumed for now:** Actions by signed-in users only; seeders, commands and jobs are skipped. Sign-ins, notification reads and SMS retries are not logged. When one record is marked current or default, clearing the flag on the others is not logged.
+- **Decided:**
+
+## How long should audit entries be kept?
+
+- **Why it matters:** The table grows with every score and attendance change, and holds personal data.
+- **Assumed for now:** Kept indefinitely; no pruning.
+- **Decided:**
+
+## What request rate should be allowed?
+
+- **Why it matters:** A limit that is too low would interrupt grade entry.
+- **Assumed for now:** 120 state-changing requests per minute per user. Page views are not limited by this rule.
 - **Decided:**
 
 ## _(more questions as they surface during phases)_

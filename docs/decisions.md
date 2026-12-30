@@ -45,3 +45,60 @@ Client/developer decisions — changing one means editing this file first, then 
 
 14. **The student/guardian web pages are a small read-only TEST/DEMO web view. The Android app (later) is the real parent/student channel.**
     Because parents and students will actually use the Android app; the web pages exist so the system can be demonstrated and tested in a browser, without building the mobile feature set twice.
+
+15. **Grade math lives only on the server (GradeCalculator and PeriodGradeService). The browser never computes grades; it shows the results returned after each save.**
+    Because two places computing grades would eventually disagree, and what the teacher sees must be exactly what gets posted.
+
+16. **A teacher can only open class offerings assigned to their own teacher profile.**
+    Because grades are personal records: a teacher sees and edits only their own classes. Students, guardians and admins have no access to the teacher worksheet.
+
+17. **Scores are editable only while a class period is Not Started or Draft.**
+    Because once a term is submitted or approved its grades are official records; changing them silently would break decision 8.
+
+18. **A class offering uses all top-level grading periods (Term 1-3) of its effective scheme.**
+    Because the client has not yet said whether SHS subjects run year-long or per semester (see open questions). ASSUMPTION; nothing semester-specific is built around it.
+
+19. **A worksheet shows only the components of the class's effective weight profile. A class with no usable profile cannot open its worksheet.**
+    Because a profile may omit a component (Work Immersion has no exam), and grading with a missing or mismatched profile would give wrong grades; the teacher is told to ask the admin.
+
+20. **The teacher worksheet score grid shows server-returned draft results, tracks changed score cells, and marks missing work separately from blank scores. Enter moves focus to the next student in the same assessment column.**
+    Because teachers need to encode a class efficiently while preserving the scoring states and server-authoritative grade calculations already defined in decisions 7 and 15.
+
+21. **Teachers submit a term only when every enrolled student has a complete result. Submission posts all results and marks the class period Submitted in one transaction. Admins approve submitted periods, recording who approved and when; approval locks the period.**
+    Because a term must not become official for only some students, and approval creates the read-only boundary required by decision 8.
+
+22. **Teachers can select active status-suggested intervention types and record remarks per student and action. Intervention choices remain editable after submission until the class period is approved.**
+    Because an intervention is a support plan attached to a student's result, and teachers need to refine that plan until approval makes the period read-only.
+
+23. **Notifications use project-owned `user_notifications`, `notification_deliveries`, and `message_templates` tables.**
+    Because each channel needs its own status, retry history, and deduplication behavior.
+
+24. **Term notifications are created only after `PeriodGradeService::submit()` commits. Notification failures never undo or fail a submission.**
+    Because a successful grade submission must remain committed even when a delivery channel is unavailable.
+
+25. **SMS delivery uses the `SmsGateway` contract, with the `log` driver as the default, no real credentials in the repository, and queued delivery configured for three tries.**
+    Because the project can exercise its delivery workflow without selecting or exposing a production SMS provider.
+
+26. **Message templates are admin-editable database rows with an explicit allowlist of placeholders and seeded defaults.**
+    Because school wording can change while rendering remains constrained to the supported notification data.
+
+27. **Attendance is recorded per class offering and date, with one student mark per date. Statuses are Present, Absent, Late, and Excused.**
+    Because attendance belongs to a student's subject class on a particular day, and each mark needs one clear state.
+
+28. **Monthly attendance rate is (Present + Late) / (Present + Late + Absent), as a percentage rounded to one decimal place. Excused days count in neither part, and no rate is shown when there are no counted days.**
+    Because the rate should reflect days when a student was expected to attend and use consistent decimal rounding.
+
+29. **A teacher may record or edit attendance for any date that is not in the future, only for their own classes. There is no lock yet.**
+    Because teachers need to correct same-day and historical marks while future attendance has not occurred.
+
+30. **Students and linked guardians can read attendance summaries for their own records only.**
+    Because attendance is personal student information and portal access must follow the existing self and linked-child boundaries.
+
+31. **Guardians see every linked child, including inactive ones; an inactive child shows empty attendance and no grades beyond what was already approved.**
+    Because the grade portal already lists linked children the same way and hiding a child would confuse a guardian.
+
+32. **An append-only audit log records changes to grades, scores, attendance, accounts, grading rules and school setup. Only admins can read it, and passwords are never stored in it.**
+    Because disputes about grades and records need a trail of who changed what and when.
+
+33. **The application runs on Asia/Manila time.**
+    Because attendance dates, scheduled checks and audit times must match the school's day.

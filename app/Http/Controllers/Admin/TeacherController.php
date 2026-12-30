@@ -28,11 +28,13 @@ class TeacherController extends Controller
         Gate::authorize('viewAny', Teacher::class);
 
         $search = $this->listSearch($request);
+        $status = $this->listStatus($request);
         $pattern = $search !== null ? $this->likePattern($search) : null;
 
         $teachers = Teacher::query()
             ->select(['id', 'user_id', 'employee_no', 'full_name', 'contact_no', 'is_active'])
             ->with(['user:id,username,name,is_active,role'])
+            ->when($status !== null, fn (Builder $query) => $query->where('is_active', $status === 'active'))
             ->when($pattern !== null, function (Builder $query) use ($pattern) {
                 $query->where(function (Builder $query) use ($pattern) {
                     $query->where('employee_no', 'like', $pattern)
@@ -62,7 +64,7 @@ class TeacherController extends Controller
 
         return Inertia::render('admin/teachers/index', [
             'teachers' => $teachers,
-            'filters' => ['search' => $search],
+            'filters' => ['search' => $search, 'status' => $status],
         ]);
     }
 

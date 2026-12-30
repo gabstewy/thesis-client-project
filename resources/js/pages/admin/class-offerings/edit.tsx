@@ -1,4 +1,4 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, Link } from '@inertiajs/react';
 import ClassOfferingController from '@/actions/App/Http/Controllers/Admin/ClassOfferingController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
@@ -15,11 +15,11 @@ import type {
     TeacherOption,
 } from '@/types/master-data';
 
-const selectClassName =
-    'h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]';
+const selectClassName = 'form-select';
 
 type EditProps = {
     classOffering: ClassOfferingSummary;
+    statusRulesUrl: string;
     semesters: SemesterOption[];
     sections: SectionOption[];
     subjects: SubjectOption[];
@@ -30,6 +30,7 @@ type EditProps = {
 
 export default function Edit({
     classOffering,
+    statusRulesUrl,
     semesters,
     sections,
     subjects,
@@ -43,17 +44,21 @@ export default function Edit({
                 title={`Edit ${classOffering.subject.code} — ${classOffering.subject.title}`}
             />
 
-            <div className="space-y-10 p-4">
+            <div className="page page-sections">
                 <Heading
                     title={`${classOffering.subject.code} — ${classOffering.subject.title}`}
                     description={`${classOffering.section.code} · ${classOffering.semester.name} (${classOffering.semester.school_year_name})`}
                 />
 
+                <Button variant="outline" asChild>
+                    <Link href={statusRulesUrl}>Class status colors</Link>
+                </Button>
+
                 <section className="space-y-6">
                     <Heading variant="small" title="Offering details" />
                     <Form
                         {...ClassOfferingController.update.form(classOffering)}
-                        className="max-w-xl space-y-6"
+                        className="panel space-y-5"
                     >
                         {({ processing, errors }) => (
                             <>

@@ -2,13 +2,16 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use App\Enums\ClassPeriodStatus;
+use App\Models\Concerns\Audited;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ClassPeriod extends Model
 {
+    use Audited;
+
     protected $fillable = [
         'class_offering_id', 'grading_period_id', 'status',
         'submitted_at', 'approved_by', 'approved_at',
@@ -23,9 +26,28 @@ class ClassPeriod extends Model
         ];
     }
 
-    public function classOffering(): BelongsTo { return $this->belongsTo(ClassOffering::class); }
-    public function gradingPeriod(): BelongsTo { return $this->belongsTo(GradingPeriod::class); }
-    public function approver(): BelongsTo { return $this->belongsTo(User::class, 'approved_by'); }
-    public function assessmentItems(): HasMany { return $this->hasMany(AssessmentItem::class); }
-    public function periodGrades(): HasMany { return $this->hasMany(PeriodGrade::class); }
+    public function classOffering(): BelongsTo
+    {
+        return $this->belongsTo(ClassOffering::class);
+    }
+
+    public function gradingPeriod(): BelongsTo
+    {
+        return $this->belongsTo(GradingPeriod::class);
+    }
+
+    public function approver(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    public function assessmentItems(): HasMany
+    {
+        return $this->hasMany(AssessmentItem::class);
+    }
+
+    public function periodGrades(): HasMany
+    {
+        return $this->hasMany(PeriodGrade::class);
+    }
 }

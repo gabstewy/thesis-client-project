@@ -1,16 +1,16 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
-    BookOpen,
+    Bell,
     Building2,
-    FolderGit2,
+    ClipboardList,
     LayoutGrid,
+    MessageSquare,
     Presentation,
     Scale,
     Users,
     type LucideIcon,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
-import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import {
@@ -34,6 +34,8 @@ const groupIcons: Record<string, LucideIcon> = {
     'School Setup': Building2,
     Classes: Presentation,
     'Grading Rules': Scale,
+    Notifications: MessageSquare,
+    'Audit Log': ClipboardList,
 };
 
 const mainNavItems: NavItem[] = [
@@ -44,21 +46,8 @@ const mainNavItems: NavItem[] = [
     },
 ];
 
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
-    },
-];
-
 export function AppSidebar() {
-    const { auth } = usePage<{ auth: Auth }>().props;
+    const { auth, unread_notifications } = usePage<{ auth: Auth }>().props;
     const { currentUrl } = useCurrentUrl();
 
     const navItems: NavItem[] =
@@ -73,7 +62,16 @@ export function AppSidebar() {
                       isActive: isPathInGroup(currentUrl, group),
                   })),
               ]
-            : mainNavItems;
+            : [...mainNavItems];
+
+    navItems.push({
+        // ASSUMPTION: admins see "My Notifications", because their menu also has a "Notifications" management group.
+        title:
+            auth.user.role === 'admin' ? 'My Notifications' : 'Notifications',
+        href: '/notifications',
+        icon: Bell,
+        unread: unread_notifications,
+    });
 
     return (
         <Sidebar collapsible="icon" variant="inset">
@@ -94,7 +92,6 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

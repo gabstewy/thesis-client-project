@@ -62,6 +62,7 @@ export const adminNavGroups: AdminNavGroup[] = [
         tabs: [
             { title: 'Class Offerings', href: classOfferingsIndex().url },
             { title: 'Enrollments', href: enrollmentsIndex().url },
+            { title: 'Term Approvals', href: '/admin/class-periods' },
         ],
     },
     {
@@ -92,6 +93,19 @@ export const adminNavGroups: AdminNavGroup[] = [
                 activeHrefs: [interventionsLanding().url],
             },
         ],
+    },
+    {
+        title: 'Notifications',
+        href: '/admin/message-templates',
+        tabs: [
+            { title: 'Templates', href: '/admin/message-templates' },
+            { title: 'Delivery Log', href: '/admin/notification-deliveries' },
+        ],
+    },
+    {
+        title: 'Audit Log',
+        href: '/admin/audit-log',
+        tabs: [{ title: 'Activity', href: '/admin/audit-log' }],
     },
 ];
 

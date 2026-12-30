@@ -2,6 +2,8 @@
 
 namespace App\Services\Grading;
 
+use App\Enums\ClassPeriodStatus;
+use App\Events\TermSubmitted;
 use App\Exceptions\IncompleteGradesException;
 use App\Models\ClassPeriod;
 use App\Models\Enrollment;
@@ -9,6 +11,7 @@ use App\Models\PeriodGrade;
 use App\Models\User;
 use DomainException;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 class PeriodGradeService
 {
@@ -16,7 +19,7 @@ class PeriodGradeService
 
     public function recompute(ClassPeriod $classPeriod, Enrollment $enrollment): PeriodGrade
     {
-        $this->assertNotLocked($classPeriod);
+        $this->assertEditable($classPeriod);
 
         return DB::transaction(function () use ($classPeriod, $enrollment) {
             $existing = PeriodGrade::where('class_period_id', $classPeriod->id)
@@ -38,10 +41,23 @@ class PeriodGradeService
 
     public function recomputeAll(ClassPeriod $classPeriod): void
     {
-        $this->assertNotLocked($classPeriod);
+        $this->assertEditable($classPeriod);
 
         foreach ($this->enrollmentsFor($classPeriod) as $enrollment) {
             $this->recompute($classPeriod, $enrollment);
+        }
+    }
+
+    private function assertEditable(ClassPeriod $classPeriod): void
+    {
+        $status = $classPeriod->fresh()->status;
+
+        if ($status->isLocked()) {
+            throw new DomainException('This class period is approved and locked.');
+        }
+
+        if (! $status->isEditable()) {
+            throw new DomainException('This class period has been submitted and can no longer be edited.');
         }
     }
 
@@ -49,7 +65,7 @@ class PeriodGradeService
     {
         $this->assertNotLocked($classPeriod);
 
-        return DB::transaction(function () use ($classPeriod, $user) {
+        $posted = DB::transaction(function () use ($classPeriod, $user) {
             $results = [];
             $incomplete = [];
 
@@ -87,6 +103,50 @@ class PeriodGradeService
             }
 
             return $posted;
+        });
+
+        try {
+            TermSubmitted::dispatch($classPeriod->fresh());
+        } catch (Throwable $exception) {
+            report($exception);
+        }
+
+        return $posted;
+    }
+
+    public function submit(ClassPeriod $classPeriod, User $user): int
+    {
+        return DB::transaction(function () use ($classPeriod, $user) {
+            $lockedPeriod = ClassPeriod::query()->lockForUpdate()->findOrFail($classPeriod->id);
+
+            if (! $lockedPeriod->status->isEditable()) {
+                throw new DomainException('This class period can no longer be submitted.');
+            }
+
+            $posted = $this->post($lockedPeriod, $user);
+            $lockedPeriod->update([
+                'status' => ClassPeriodStatus::Submitted,
+                'submitted_at' => now(),
+            ]);
+
+            return $posted;
+        });
+    }
+
+    public function approve(ClassPeriod $classPeriod, User $user): void
+    {
+        DB::transaction(function () use ($classPeriod, $user) {
+            $lockedPeriod = ClassPeriod::query()->lockForUpdate()->findOrFail($classPeriod->id);
+
+            if ($lockedPeriod->status !== ClassPeriodStatus::Submitted) {
+                throw new DomainException('Only submitted class periods can be approved.');
+            }
+
+            $lockedPeriod->update([
+                'status' => ClassPeriodStatus::Approved,
+                'approved_by' => $user->id,
+                'approved_at' => now(),
+            ]);
         });
     }
 

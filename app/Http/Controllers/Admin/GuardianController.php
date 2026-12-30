@@ -12,6 +12,7 @@ use App\Http\Requests\Admin\UpdateGuardianRequest;
 use App\Models\Guardian;
 use App\Models\Student;
 use App\Models\User;
+use App\Services\Audit\AuditLogger;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,12 +31,14 @@ class GuardianController extends Controller
         Gate::authorize('viewAny', Guardian::class);
 
         $search = $this->listSearch($request);
+        $status = $this->listStatus($request);
         $pattern = $search !== null ? $this->likePattern($search) : null;
 
         $guardians = Guardian::query()
             ->select(['id', 'user_id', 'full_name', 'contact_no', 'is_active'])
             ->with(['user:id,username,name,is_active,role'])
             ->withCount('students')
+            ->when($status !== null, fn (Builder $query) => $query->where('is_active', $status === 'active'))
             ->when($pattern !== null, function (Builder $query) use ($pattern) {
                 $query->where(function (Builder $query) use ($pattern) {
                     $query->where('full_name', 'like', $pattern)
@@ -64,7 +67,7 @@ class GuardianController extends Controller
 
         return Inertia::render('admin/guardians/index', [
             'guardians' => $guardians,
-            'filters' => ['search' => $search],
+            'filters' => ['search' => $search, 'status' => $status],
         ]);
     }
 
@@ -195,6 +198,10 @@ class GuardianController extends Controller
         $guardian->students()->attach($data['student_id'], [
             'relationship' => $data['relationship'] ?? null,
         ]);
+        app(AuditLogger::class)->record('linked', $guardian, null, [
+            'student_id' => (int) $data['student_id'],
+            'relationship' => $data['relationship'] ?? null,
+        ]);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Student linked.')]);
 
@@ -211,6 +218,7 @@ class GuardianController extends Controller
         }
 
         $guardian->students()->detach($student->id);
+        app(AuditLogger::class)->record('unlinked', $guardian, ['student_id' => $student->id], null);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Student unlinked.')]);
 

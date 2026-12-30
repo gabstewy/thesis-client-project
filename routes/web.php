@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\ClassOfferingController;
+use App\Http\Controllers\Admin\ClassPeriodApprovalController;
+use App\Http\Controllers\Admin\ClassStatusRuleController;
 use App\Http\Controllers\Admin\EnrollmentController;
 use App\Http\Controllers\Admin\GradeComponentController;
 use App\Http\Controllers\Admin\GradeScaleController;
@@ -8,6 +11,8 @@ use App\Http\Controllers\Admin\GradingPeriodController;
 use App\Http\Controllers\Admin\GradingSchemeController;
 use App\Http\Controllers\Admin\GuardianController;
 use App\Http\Controllers\Admin\InterventionController;
+use App\Http\Controllers\Admin\MessageTemplateController;
+use App\Http\Controllers\Admin\NotificationDeliveryController;
 use App\Http\Controllers\Admin\SchoolYearController;
 use App\Http\Controllers\Admin\SectionController;
 use App\Http\Controllers\Admin\SemesterController;
@@ -16,6 +21,16 @@ use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\TeacherController;
 use App\Http\Controllers\Admin\WeightProfileController;
+use App\Http\Controllers\Guardian\GuardianPortalController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\Student\StudentPortalController;
+use App\Http\Controllers\Teacher\AttendanceController;
+use App\Http\Controllers\Teacher\ClassSummaryController;
+use App\Http\Controllers\Teacher\PeriodPostController;
+use App\Http\Controllers\Teacher\ScoreController;
+use App\Http\Controllers\Teacher\StudentInterventionController;
+use App\Http\Controllers\Teacher\SubjectLoadController;
+use App\Http\Controllers\Teacher\WorksheetController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -32,7 +47,7 @@ Route::get('dashboard', fn (Request $request) => redirect($request->user()->role
 
 // One group per role. "auth" = must be logged in, "role:x" = must have that role.
 // Every page added inside a group inherits both checks automatically.
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'role:admin', 'throttle:writes'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', fn () => Inertia::render('role-home', ['title' => 'Admin']))->name('home');
 
     // Students. "create" is registered before "{student}" routes so it is
@@ -109,6 +124,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('class-offerings', [ClassOfferingController::class, 'store'])->name('class-offerings.store');
     Route::get('class-offerings/{classOffering}/edit', [ClassOfferingController::class, 'edit'])->name('class-offerings.edit');
     Route::patch('class-offerings/{classOffering}', [ClassOfferingController::class, 'update'])->name('class-offerings.update');
+    Route::get('class-offerings/{classOffering}/status-rules', [ClassStatusRuleController::class, 'edit'])->name('class-offerings.status-rules.edit');
+    Route::patch('class-offerings/{classOffering}/status-rules', [ClassStatusRuleController::class, 'update'])->name('class-offerings.status-rules.update');
+    Route::get('class-periods', [ClassPeriodApprovalController::class, 'index'])->name('class-periods.index');
+    Route::patch('class-periods/{classPeriod}/approve', [ClassPeriodApprovalController::class, 'approve'])->name('class-periods.approve');
 
     // Enrollments: a student in a section for a semester (status is
     // always 'enrolled' for now). "create" before "{enrollment}" routes.
@@ -179,18 +198,50 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('interventions/{gradingScheme}', [InterventionController::class, 'edit'])->name('interventions.edit');
     Route::patch('interventions/{gradingScheme}', [InterventionController::class, 'updateSuggestions'])->name('interventions.update');
     Route::patch('interventions/types/{interventionType}', [InterventionController::class, 'updateType'])->name('interventions.types.update');
+
+    // Read-only: audit entries are never edited or deleted.
+    Route::get('audit-log', [AuditLogController::class, 'index'])->name('audit-log.index');
+
+    // Notification management: no create or delete routes.
+    Route::get('message-templates', [MessageTemplateController::class, 'index'])->name('message-templates.index');
+    Route::get('message-templates/{messageTemplate}/edit', [MessageTemplateController::class, 'edit'])->name('message-templates.edit');
+    Route::patch('message-templates/{messageTemplate}', [MessageTemplateController::class, 'update'])->name('message-templates.update');
+    Route::post('message-templates/{messageTemplate}/preview', [MessageTemplateController::class, 'preview'])->name('message-templates.preview');
+    Route::get('notification-deliveries', [NotificationDeliveryController::class, 'index'])->name('notification-deliveries.index');
+    Route::post('notification-deliveries/{notificationDelivery}/retry', [NotificationDeliveryController::class, 'retry'])->name('notification-deliveries.retry');
 });
 
-Route::middleware(['auth', 'role:teacher'])->prefix('teacher')->name('teacher.')->group(function () {
-    Route::get('/', fn () => Inertia::render('role-home', ['title' => 'Faculty']))->name('home');
+Route::middleware(['auth', 'role:teacher', 'throttle:writes'])->prefix('teacher')->name('teacher.')->group(function () {
+    Route::get('/', SubjectLoadController::class)->name('home');
+
+    Route::get('classes/{classOffering}/attendance', [AttendanceController::class, 'show'])->name('attendance.show');
+    Route::post('classes/{classOffering}/attendance', [AttendanceController::class, 'store'])->name('attendance.store');
+    Route::get('classes/{classOffering}/attendance/summary', [AttendanceController::class, 'summary'])->name('attendance.summary');
+
+    Route::get('classes/{classOffering}/terms/{gradingPeriod}', [WorksheetController::class, 'show'])->name('worksheet.show');
+    Route::get('classes/{classOffering}/summary', ClassSummaryController::class)->name('class-summary');
+    Route::post('classes/{classOffering}/terms/{gradingPeriod}/columns', [WorksheetController::class, 'storeColumn'])->name('worksheet.columns.store');
+    Route::patch('classes/{classOffering}/terms/{gradingPeriod}/columns/{assessmentItem}', [WorksheetController::class, 'updateColumn'])->name('worksheet.columns.update');
+    Route::delete('classes/{classOffering}/terms/{gradingPeriod}/columns/{assessmentItem}', [WorksheetController::class, 'destroyColumn'])->name('worksheet.columns.destroy');
+
+    Route::post('classes/{classOffering}/terms/{gradingPeriod}/scores', [ScoreController::class, 'store'])->name('worksheet.scores.store');
+    Route::post('classes/{classOffering}/terms/{gradingPeriod}/post', PeriodPostController::class)->name('worksheet.post');
+    Route::post('classes/{classOffering}/terms/{gradingPeriod}/interventions', [StudentInterventionController::class, 'store'])->name('worksheet.interventions.store');
 });
 
-Route::middleware(['auth', 'role:student'])->prefix('student')->name('student.')->group(function () {
-    Route::get('/', fn () => Inertia::render('role-home', ['title' => 'Student']))->name('home');
+Route::middleware(['auth', 'role:student', 'throttle:writes'])->prefix('student')->name('student.')->group(function () {
+    Route::get('/', StudentPortalController::class)->name('home');
 });
 
-Route::middleware(['auth', 'role:guardian'])->prefix('guardian')->name('guardian.')->group(function () {
-    Route::get('/', fn () => Inertia::render('role-home', ['title' => 'Parent']))->name('home');
+Route::middleware(['auth', 'role:guardian', 'throttle:writes'])->prefix('guardian')->name('guardian.')->group(function () {
+    Route::get('/', GuardianPortalController::class)->name('home');
+});
+
+// Every signed-in role has its own inbox, so there is no role middleware here.
+Route::middleware(['auth', 'throttle:writes'])->prefix('notifications')->name('notifications.')->group(function () {
+    Route::get('/', [NotificationController::class, 'index'])->name('index');
+    Route::post('read-all', [NotificationController::class, 'readAll'])->name('read-all');
+    Route::patch('{userNotification}/read', [NotificationController::class, 'read'])->name('read');
 });
 
 require __DIR__.'/settings.php';

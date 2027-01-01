@@ -27,6 +27,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
 
 require_once __DIR__.'/../Grading/CalculatorWorld.php';
+require_once __DIR__.'/MobileHelpers.php';
 
 it('normalizes supported Philippine mobile number forms', function (string $phone) {
     expect(PhoneNumber::normalize($phone))->toBe('+639171234567');
@@ -55,6 +56,9 @@ it('creates one notification per active student and guardian and dedupes reruns'
     $guardianB = Guardian::factory()->create(['contact_no' => '09173334444']);
     $inactive = Guardian::factory()->inactive()->create(['contact_no' => '09175556666']);
     $student->guardians()->attach([$guardianA->id, $guardianB->id, $inactive->id]);
+    textableNumber($student->user_id, '+639171234567');
+    textableNumber($guardianA->user_id, '+639171112222');
+    textableNumber($guardianB->user_id, '+639173334444');
     $other = Student::factory()->create(['contact_no' => '09178889999']);
     $otherEnrollment = $other->enrollments()->create(['section_id' => $world['offering']->section_id, 'semester_id' => $world['offering']->semester_id, 'status' => 'enrolled']);
     MessageTemplate::create(['event' => 'term_posted', 'channel' => 'in_app', 'title' => '{subject} {term}', 'body' => '{student_name} {status_label} {actions}']);
@@ -72,7 +76,7 @@ it('creates one notification per active student and guardian and dedupes reruns'
         ->and(NotificationDelivery::where('destination', '+639171234567')->exists())->toBeTrue();
 });
 
-it('skips sms when there is no valid recipient number', function () {
+it('skips sms when the recipient has not confirmed a number and consented', function () {
     $world = calculatorWorld();
     calculatorUniformScores($world, '90');
     $world['enrollment']->student->update(['contact_no' => 'not a phone']);
@@ -83,7 +87,7 @@ it('skips sms when there is no valid recipient number', function () {
     app(NotificationService::class)->notifyTermPosted($world['classPeriod']);
 
     expect(NotificationDelivery::where('channel', 'sms')->first()->status)->toBe(NotificationDeliveryStatus::Skipped)
-        ->and(NotificationDelivery::where('channel', 'sms')->first()->last_error)->toBe('no valid mobile number');
+        ->and(NotificationDelivery::where('channel', 'sms')->first()->last_error)->toBe('no confirmed number with SMS consent');
 });
 
 it('sends an sms delivery once and ignores it after success', function () {
@@ -99,6 +103,7 @@ it('sends an sms delivery once and ignores it after success', function () {
     app()->instance(SmsGateway::class, $gateway);
     $notification = UserNotification::factory()->create();
     MessageTemplate::create(['event' => 'term_posted', 'channel' => 'sms', 'body' => 'SMS {student_name}']);
+    textableNumber($notification->user_id);
     $delivery = NotificationDelivery::factory()->create(['user_notification_id' => $notification->id, 'channel' => NotificationChannel::Sms, 'status' => NotificationDeliveryStatus::Pending, 'destination' => '+639171234567']);
 
     (new DeliverSms($delivery->id))->handle($gateway, app(TemplateRenderer::class));
@@ -119,6 +124,7 @@ it('records sms errors and marks a delivery failed after retries are exhausted',
     };
     $notification = UserNotification::factory()->create();
     MessageTemplate::create(['event' => 'term_posted', 'channel' => 'sms', 'body' => 'SMS {student_name}']);
+    textableNumber($notification->user_id);
     $delivery = NotificationDelivery::factory()->create(['user_notification_id' => $notification->id]);
 
     expect(fn () => (new DeliverSms($delivery->id))->handle($gateway, app(TemplateRenderer::class)))->toThrow(RuntimeException::class);
@@ -179,7 +185,7 @@ it('runs notifications and sms to completion with the sync queue', function () {
     });
     $world = calculatorWorld();
     calculatorUniformScores($world, '90');
-    $world['enrollment']->student->update(['contact_no' => '09171234567']);
+    textableNumber($world['enrollment']->student->user_id);
     (new NotificationTemplateSeeder)->run();
     app(PeriodGradeService::class)->submit($world['classPeriod'], User::factory()->create());
 

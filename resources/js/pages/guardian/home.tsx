@@ -1,6 +1,7 @@
 import { Head } from '@inertiajs/react';
 import Heading from '@/components/heading';
 import PortalInitialGrades from '@/components/portal-initial-grades';
+import PortalSmsLink from '@/components/portal-sms-link';
 import PortalTermGrades from '@/components/portal-term-grades';
 import type { PortalStudent } from '@/types/portal';
 import {
@@ -23,6 +24,7 @@ export default function GuardianHome({ students, month }: GuardianHomeProps) {
                     title="Linked students"
                     description="Approved term grades for students linked to your account."
                 />
+                <PortalSmsLink />
                 {students.length === 0 ? (
                     <div className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
                         No students are linked to this account.

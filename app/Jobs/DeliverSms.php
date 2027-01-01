@@ -5,6 +5,7 @@ namespace App\Jobs;
 use App\Contracts\SmsGateway;
 use App\Enums\NotificationDeliveryStatus;
 use App\Models\MessageTemplate;
+use App\Models\MobileNumber;
 use App\Models\NotificationDelivery;
 use App\Support\TemplateRenderer;
 use Illuminate\Bus\Queueable;
@@ -29,6 +30,13 @@ class DeliverSms implements ShouldQueue
         $delivery = NotificationDelivery::with('userNotification')->findOrFail($this->deliveryId);
 
         if ($delivery->status === NotificationDeliveryStatus::Sent) {
+            return;
+        }
+
+        // Consent can be withdrawn, or the number changed, after the text was queued.
+        if (MobileNumber::textable($delivery->userNotification->user_id) !== $delivery->destination) {
+            $delivery->forceFill(['status' => NotificationDeliveryStatus::Skipped, 'last_error' => 'SMS consent withdrawn or number changed'])->save();
+
             return;
         }
 

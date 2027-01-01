@@ -11,7 +11,7 @@ class AuditLogger
     private const IGNORED = ['created_at', 'updated_at', 'remember_token', 'two_factor_recovery_codes'];
 
     /** Values that are recorded as changed but never stored. */
-    private const SECRET = ['password', 'two_factor_secret'];
+    private const SECRET = ['password', 'two_factor_secret', 'code_hash'];
 
     public function created(Model $model): void
     {

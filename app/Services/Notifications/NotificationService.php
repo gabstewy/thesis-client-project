@@ -7,6 +7,7 @@ use App\Enums\NotificationDeliveryStatus;
 use App\Jobs\DeliverSms;
 use App\Models\ClassPeriod;
 use App\Models\MessageTemplate;
+use App\Models\MobileNumber;
 use App\Models\PeriodGrade;
 use App\Support\PhoneNumber;
 use App\Support\TemplateRenderer;
@@ -33,12 +34,12 @@ class NotificationService
         $recipients = collect();
 
         if ($student->is_active && $student->user?->is_active) {
-            $recipients->push([$student->user, $student->contact_no]);
+            $recipients->push([$student->user, MobileNumber::textable($student->user->id)]);
         }
 
         foreach ($student->guardians as $guardian) {
             if ($guardian->is_active && $guardian->user?->is_active) {
-                $recipients->push([$guardian->user, $guardian->contact_no]);
+                $recipients->push([$guardian->user, MobileNumber::textable($guardian->user->id)]);
             }
         }
 
@@ -69,7 +70,7 @@ class NotificationService
                 ['channel' => NotificationChannel::Sms],
                 $sms && $normalized
                     ? ['status' => NotificationDeliveryStatus::Pending, 'destination' => $normalized]
-                    : ['status' => NotificationDeliveryStatus::Skipped, 'last_error' => 'no valid mobile number'],
+                    : ['status' => NotificationDeliveryStatus::Skipped, 'last_error' => 'no confirmed number with SMS consent'],
             );
 
             if ($smsDelivery->status === NotificationDeliveryStatus::Pending) {

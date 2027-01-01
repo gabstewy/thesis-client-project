@@ -8,6 +8,7 @@ use App\Jobs\DeliverSms;
 use App\Models\ClassPeriod;
 use App\Models\Enrollment;
 use App\Models\MessageTemplate;
+use App\Models\MobileNumber;
 use App\Models\Semester;
 use App\Services\Grading\GradeCalculator;
 use App\Support\PhoneNumber;
@@ -109,12 +110,12 @@ class WeekWarningService
         $recipients = collect();
 
         if ($student->user?->is_active) {
-            $recipients->push([$student->user, $student->contact_no]);
+            $recipients->push([$student->user, MobileNumber::textable($student->user->id)]);
         }
 
         foreach ($student->guardians as $guardian) {
             if ($guardian->is_active && $guardian->user?->is_active) {
-                $recipients->push([$guardian->user, $guardian->contact_no]);
+                $recipients->push([$guardian->user, MobileNumber::textable($guardian->user->id)]);
             }
         }
 
@@ -140,7 +141,7 @@ class WeekWarningService
                 ['channel' => NotificationChannel::Sms],
                 $sms && $destination
                     ? ['status' => NotificationDeliveryStatus::Pending, 'destination' => $destination]
-                    : ['status' => NotificationDeliveryStatus::Skipped, 'last_error' => 'no valid mobile number'],
+                    : ['status' => NotificationDeliveryStatus::Skipped, 'last_error' => 'no confirmed number with SMS consent'],
             );
 
             if ($delivery->status === NotificationDeliveryStatus::Pending) {

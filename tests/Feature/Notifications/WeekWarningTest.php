@@ -13,6 +13,7 @@ use Database\Seeders\NotificationTemplateSeeder;
 use Illuminate\Support\Facades\Queue;
 
 require_once __DIR__.'/../Grading/CalculatorWorld.php';
+require_once __DIR__.'/MobileHelpers.php';
 
 beforeEach(function () {
     config(['notifications.week_warning.day_offset' => 28]);
@@ -30,6 +31,8 @@ it('warns below-threshold students after day 28 when enough items are counted', 
     $world['enrollment']->student->update(['contact_no' => '09179998888']);
     $guardian = Guardian::factory()->create(['contact_no' => '09171234567']);
     $world['enrollment']->student->guardians()->attach($guardian->id);
+    textableNumber($world['enrollment']->student->user_id, '+639179998888');
+    textableNumber($guardian->user_id);
 
     $count = app(WeekWarningService::class)->sendDueWarnings();
 
@@ -88,7 +91,7 @@ it('creates a skipped sms delivery when the student and guardian have no valid n
     app(WeekWarningService::class)->sendDueWarnings();
 
     expect(NotificationDelivery::where('channel', NotificationChannel::Sms)->first()->status)->toBe(NotificationDeliveryStatus::Skipped)
-        ->and(NotificationDelivery::where('channel', NotificationChannel::Sms)->first()->last_error)->toBe('no valid mobile number');
+        ->and(NotificationDelivery::where('channel', NotificationChannel::Sms)->first()->last_error)->toBe('no confirmed number with SMS consent');
 });
 
 it('renders and sends a week-warning sms through the configured gateway', function () {
@@ -105,7 +108,7 @@ it('renders and sends a week-warning sms through the configured gateway', functi
     });
     $world = calculatorWorld();
     $world['offering']->semester->update(['start_date' => today()->subDays(28), 'end_date' => today()->addMonths(3), 'is_current' => true]);
-    $world['enrollment']->student->update(['contact_no' => '09171234567']);
+    textableNumber($world['enrollment']->student->user_id);
     calculatorScore($world, 'WW', '40');
     calculatorScore($world, 'PT', '40');
 

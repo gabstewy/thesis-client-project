@@ -1,6 +1,7 @@
 import { Head } from '@inertiajs/react';
 import Heading from '@/components/heading';
 import PortalInitialGrades from '@/components/portal-initial-grades';
+import PortalSmsLink from '@/components/portal-sms-link';
 import PortalTermGrades from '@/components/portal-term-grades';
 import type { PortalClass, PortalInitialGrade } from '@/types/portal';
 import {
@@ -38,6 +39,7 @@ export default function StudentHome({
                 <p className="text-sm text-muted-foreground">
                     This demo shows term grades after admin approval.
                 </p>
+                <PortalSmsLink />
                 <PortalInitialGrades rows={initialGrades} />
                 <PortalTermGrades classes={classes} />
                 <section className="space-y-3">

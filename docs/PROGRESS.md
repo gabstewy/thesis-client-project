@@ -1,6 +1,6 @@
 # SPMS Progress
 
-_Last updated: 2026-12-23. Phases 5 and 6 were manually verified. Full verification for Phase 6: 432 tests passed, TypeScript check and production build succeeded, and Pint passed. PHPStan completed earlier with 440 project-wide diagnostics, including legacy findings. Next: verify Phase 8. The semester-vs-terms gate is superseded by decision 18 (assumption)._
+_Last updated: 2027-01-01. Client revisions, round 2, are in progress on the `revision` branch (see below). Phases 5c, 6 and 7 were verified. Next: run the tests and hand checks for round 2, then finish Phase 8 and Phase 9._
 
 ## Revision (2026-12-14): Steps A–D — SHS rulebook
 
@@ -17,10 +17,32 @@ The client revised the scope (decisions 11–14): Senior High only, DepEd Order 
     - [x] D7 — Worksheet flexibility (design note, no worksheet built): profiles may omit a component, and `GradeCalculator` already only iterates the profile's components (proven by test). Phase 3 must keep it that way.
     - [x] D8 — Student/guardian pages stay placeholders; Phase 6 below records them as a read-only TEST/DEMO web view (decision 14).
 
+## Since Phase 8 (2026-12-25 to 2026-12-30)
+
+- UI redesign of the admin and teacher pages: soft neutral colors, sample logo and branding to be replaced, status always shown as text.
+- Active/Inactive status filters on the student, teacher, guardian, subject and message-template lists.
+- `MinimalSeeder`: one account per role and one record of each kind, for clean demos.
+
+## Client revisions, round 2 (from 2027-01-01)
+
+Decisions 34-43 record the choices made. A box is ticked only when both the automated tests and the hand check are confirmed.
+
+- [x] Patch 1 (`9e60baa`): required section adviser, My Advisory page (view only), teacher audit log, subject sets. Confirmed working by the developer after a pivot-table fix.
+- [ ] Patch 2 (`9039959`): school-wide initial grade release, stepped interventions, 30/30/40 exam weighting, one-term electives, grade descriptors, attendance alerts. Two test failures (a wrong relation name and a test setup error) were fixed before the commit; a full test run after the fix and the hand check are not yet confirmed.
+- [ ] Patch 3: mobile number registration with a confirmation code, and SMS consent. Tests and hand check pending.
+
+Waiting on the client's documents: e-class record layout, Excel import and export, SF9 and SF10 printing.
+Waiting on the school's decision: data retention period, privacy notice wording, SMS provider.
+
 ## Where we are
 
-Exists: full DB schema + models, username login with role redirects, role-middleware groups, admin master-data CRUD (Phase 1), the SHS grading rulebook — schemes/periods/components/weight profiles (Phase 2a) plus transmutation/descriptor scale, status colors, interventions, the DO 015 calculator and the idempotent SHS seeder (Steps A–D) — grading services with tests, starter-kit UI/tests.
-Missing: audit log + hardening (Phase 8); deployment docs (Phase 9); API layer (intentional, later).
+Exists: database and models, username login with role redirects, admin master data, the SHS grading rulebook, teacher worksheet and class summary, interventions, notifications with in-app inbox, attendance, student and parent read-only pages, audit log and hardening, and the round 2 work above.
+
+Known gaps:
+- The redesigned admin dashboard (`pages/dashboard.tsx`) is never shown, because `/dashboard` redirects to the role home and `/admin` renders the placeholder `role-home` page.
+- SMS uses the log driver only: confirmation codes and grade texts are written to `storage/logs/laravel.log`, not sent to phones.
+- The week-5 warning always checks the first term, so an elective that runs only in term 2 or 3 gets no early warning.
+- Deployment documents (Phase 9) are not written.
 
 ## Phase checklist
 
@@ -69,7 +91,7 @@ Missing: audit log + hardening (Phase 8); deployment docs (Phase 9); API layer (
 - [x] Phase 5c — In-app notification inbox (all roles) and admin notification screens (templates, delivery log).
     - Inbox for every role with an unread badge; admin template editor with preview; delivery log with filters, masked numbers and retry for failed SMS. 22 test cases added (9 inbox, 13 admin), plus 1 for decision 31. TypeScript (ignoring Wayfinder modules that need PHP), format and lint checks on changed frontend files were clean. Verified: 469 tests passed, types check, build, Pint and manual review.
 - [ ] Phase 8 — Audit log + hardening (middleware/policy review, rate limit, N+1)
-    - Implemented: admin-only audit log, sign-out of deactivated users on every web route, 120 changes per minute per user, fewer queries in portal attendance and attendance saving, Asia/Manila timezone. 10 test cases added. Verification pending: PHP tests, build, types check, Pint and manual review have not been run.
+    - Implemented: admin-only audit log, sign-out of deactivated users on every web route, 120 changes per minute per user, fewer queries in portal attendance and attendance saving, Asia/Manila timezone. 10 test cases added. Its tests are part of later full runs; the formal checklist (types check, Pint, manual review) has not been recorded as done.
 - [ ] Phase 9 — DemoSeeder, docs/system-flow.md, deployment README, final full test run
 
 ## Standing rules

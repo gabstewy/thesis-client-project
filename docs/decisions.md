@@ -57,6 +57,7 @@ Client/developer decisions — changing one means editing this file first, then 
 
 18. **A class offering uses all top-level grading periods (Term 1-3) of its effective scheme.**
     Because the client has not yet said whether SHS subjects run year-long or per semester (see open questions). ASSUMPTION; nothing semester-specific is built around it.
+    _Superseded in part on 2027-01-01 by decision 40: a one-term elective uses one term._
 
 19. **A worksheet shows only the components of the class's effective weight profile. A class with no usable profile cannot open its worksheet.**
     Because a profile may omit a component (Work Immersion has no exam), and grading with a missing or mismatched profile would give wrong grades; the teacher is told to ask the admin.
@@ -102,3 +103,34 @@ Client/developer decisions — changing one means editing this file first, then 
 
 33. **The application runs on Asia/Manila time.**
     Because attendance dates, scheduled checks and audit times must match the school's day.
+
+34. **Every section must have an adviser. The adviser can view, but not change, everything about the section's students: grades, initial grades, attendance, interventions, and parent contacts.**
+    Because the client wants one responsible teacher per section who can see each student's whole picture; changes stay with the subject teacher.
+
+35. **Teachers have their own audit log: their own actions, plus changes to records of the classes they teach.**
+    Because a teacher needs to trace changes to their classes without seeing other teachers' records or account data.
+
+36. **A subject set is a saved list of subjects that the admin applies to a section for a semester. It creates the missing classes and never duplicates one.**
+    Because sections of the same strand take fixed subjects.
+
+37. **Initial grades are released on one school-wide date per semester and term. The release stores a snapshot, runs once, and stays visible to students and parents until the term grade is approved.**
+    Because the client wants everyone to see an early grade at the same time, before examinations; later score entry must not change what was announced.
+
+38. **Interventions step up: consultation, remedial classes, parent conference. A check is each initial release and each term grade. Each check below passing in the same subject and school year moves one step up; passing in between does not reset the count. The admin chooses the action for each step.**
+    Because the client asked for escalation until the student improves. The definition of a check and the no-reset rule are our suggestion, subject to change.
+
+39. **In the Examinations component, columns labelled summative test 1, summative test 2 and term exam weigh 30, 30 and 40. With no labels, points are pooled as before.**
+    Because DepEd's current basis splits the examination share this way (secondary source; verify), and existing classes must keep computing.
+
+40. **A class can be limited to one term. Its final grade is that term's grade.**
+    Because some electives run for one term only.
+
+41. **Grade descriptors are Advancing (90-100), Benchmarking (80-89), Connecting (75-79), Developing (65-74) and Emerging (0-64). They are editable rows on the grade scale.**
+    Because reports should show the DepEd wording (secondary source; verify).
+
+42. **Attendance warnings are shown per subject for 5 absences in a row, 12 absences, and more than 20% of recorded days (from 10 recorded days). Excused days are not absences. Parents are not messaged.**
+    Because advisers need to act early; the thresholds come from a secondary source.
+
+43. **Grade texts go only to a number that the student or parent registered, confirmed by a 6-digit code, and consented to. The number typed by an admin is a school record and receives no texts. Consent can be withdrawn, and a queued text is checked again before sending.**
+    Because grades are personal data and a mistyped number would send them to a stranger.
+

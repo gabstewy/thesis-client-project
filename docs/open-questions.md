@@ -22,7 +22,7 @@ Format per question:
 ## SMS provider, costs, and credentials (Phase 5)?
 
 - **Why it matters:** Notification deliveries need a real gateway and budget later; for now the design uses an SMS gateway interface with a log driver and no real credentials.
-- **Assumed for now:** Log driver only; provider chosen before Phase 5 implementation.
+- **Assumed for now:** Log driver only. Nothing reaches a phone until a provider is chosen and connected.
 - **Decided:**
 
 ## Should students also receive SMS notifications?
@@ -46,7 +46,7 @@ Format per question:
 ## What privacy consent is required for SMS notifications?
 
 - **Why it matters:** SMS includes student grade and status information sent to phone numbers stored on student and guardian profiles.
-- **Assumed for now:** Phase 5a sends only to active linked student and guardian profiles with a valid stored phone number. Explicit consent tracking is not implemented until the school defines its consent policy.
+- **Assumed for now:** Each student or parent confirms their number by code and ticks a consent statement (decision 43). The statement is placeholder wording (`MobileNumber::CONSENT_TEXT`) until the school supplies its privacy notice.
 - **Decided:**
 
 ## How should the week-5 grade warning be calculated?
@@ -70,7 +70,7 @@ Format per question:
 ## Should an absence send an immediate guardian alert?
 
 - **Why it matters:** An alert changes the timing and volume of guardian messages and could require notification preferences.
-- **Assumed for now:** No immediate alert. Monthly summary only.
+- **Assumed for now:** No message to parents. Warnings are shown to teachers and advisers (decision 42).
 - **Decided:**
 
 ## Are weekends or holidays blocked for attendance entry?
@@ -190,7 +190,7 @@ Format per question:
 ## Descriptor labels for SHS under DO 015?
 
 - **Why it matters:** Descriptor rows map a transmuted term grade to a label (e.g. "Proficient"). One secondary source lists Advancing, Benchmarking, Connecting, Developing, Emerging — unclear whether these apply to SHS.
-- **Assumed for now:** Descriptors left blank — no descriptor rows seeded; the calculator returns a null descriptor until confirmed. Code: `GradeCalculator` descriptor lookup (Step D).
+- **Assumed for now:** Seeded as in decision 41, from a secondary source. To be checked against the official order.
 - **Decided:**
 
 ## Grade 12 not yet on Strengthened SHS: confirm the exact DO 8 (2015) SHS weights?
@@ -244,7 +244,7 @@ Format per question:
 ## Does a class offering run all three terms? (decision 18)
 
 - **Why it matters:** If SHS subjects are semestral, a class offering would use only some terms.
-- **Assumed for now:** Every class offering uses all top-level periods of its scheme. ASSUMPTION; no semester-specific logic.
+- **Assumed for now:** All terms by default; the admin can limit a class to one term (decision 40).
 - **Decided:**
 
 ## What should the admin notification menu be called?
@@ -268,7 +268,7 @@ Format per question:
 ## What should happen when a template is switched off?
 
 - **Why it matters:** Switching off the term_posted in-app template stops all term notifications, SMS included. A switched-off SMS template records the delivery as skipped with a misleading "no valid mobile number" reason, and makes queued SMS fail.
-- **Assumed for now:** Allowed, with the existing sending behaviour unchanged.
+- **Assumed for now:** Allowed. A switched-off SMS template records the delivery as skipped with a misleading "no confirmed number with SMS consent" reason, and makes queued SMS fail.
 - **Decided:**
 
 ## Which actions belong in the audit log?
@@ -287,6 +287,36 @@ Format per question:
 
 - **Why it matters:** A limit that is too low would interrupt grade entry.
 - **Assumed for now:** 120 state-changing requests per minute per user. Page views are not limited by this rule.
+- **Decided:**
+
+## What does "registration of number" mean?
+
+- **Why it matters:** The client listed it without detail.
+- **Assumed for now:** Students and parents register and confirm their own mobile number for grade texts (decision 43).
+- **Decided:**
+
+## Which intervention steps and grade ranges does the school use?
+
+- **Why it matters:** Escalation rules affect what teachers are told to do.
+- **Assumed for now:** Three steps below 75; 75-84 gets consultation only; 85 and above clears (decision 38; ranges are the Status Colors rows). Confirm with the client.
+- **Decided:**
+
+## Do the exam weights, descriptors and absence limits match the official DepEd order?
+
+- **Why it matters:** They were taken from a secondary source; the official order was not opened.
+- **Assumed for now:** As in decisions 39, 41 and 42.
+- **Decided:**
+
+## What are the layouts of the class record, SF9 and SF10, and the import files?
+
+- **Why it matters:** Import, export and printing cannot be built without them.
+- **Assumed for now:** Not built. The client will provide the documents.
+- **Decided:**
+
+## How long should student records be kept?
+
+- **Why it matters:** Grades, attendance, phone numbers and consent are personal data.
+- **Assumed for now:** Kept indefinitely; nothing is deleted.
 - **Decided:**
 
 ## _(more questions as they surface during phases)_

@@ -11,8 +11,7 @@ trait SectionValidationRules
 {
     /**
      * Rules for the fields shared by creating and editing a section.
-     * ASSUMPTION: the adviser may be any existing teacher (active or
-     * not) or nobody. `year_level` must be a Senior High level
+     * Every section needs an adviser (client request). Any existing teacher qualifies. `year_level` must be a Senior High level
      * (Grade 11 or Grade 12 — YearLevel enum, decision 11), except
      * that a section carrying a legacy value from before this
      * constraint may keep it when nothing else about the level
@@ -46,7 +45,7 @@ trait SectionValidationRules
                 },
             ],
             'strand' => ['nullable', 'string', 'max:255'],
-            'adviser_id' => ['nullable', 'integer', 'exists:teachers,id'],
+            'adviser_id' => ['required', 'integer', 'exists:teachers,id'],
         ];
     }
 }

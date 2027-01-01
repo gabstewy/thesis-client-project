@@ -62,7 +62,21 @@ export function AppSidebar() {
                       isActive: isPathInGroup(currentUrl, group),
                   })),
               ]
-            : [...mainNavItems];
+            : auth.user.role === 'teacher'
+              ? [
+                    ...mainNavItems,
+                    {
+                        title: 'My Advisory',
+                        href: '/teacher/advisory',
+                        icon: Users,
+                    },
+                    {
+                        title: 'Audit Log',
+                        href: '/teacher/audit-log',
+                        icon: ClipboardList,
+                    },
+                ]
+              : [...mainNavItems];
 
     navItems.push({
         // ASSUMPTION: admins see "My Notifications", because their menu also has a "Notifications" management group.

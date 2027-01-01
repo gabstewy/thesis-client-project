@@ -19,12 +19,15 @@ use App\Http\Controllers\Admin\SemesterController;
 use App\Http\Controllers\Admin\StatusRuleController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\SubjectController;
+use App\Http\Controllers\Admin\SubjectSetController;
 use App\Http\Controllers\Admin\TeacherController;
 use App\Http\Controllers\Admin\WeightProfileController;
 use App\Http\Controllers\Guardian\GuardianPortalController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Student\StudentPortalController;
+use App\Http\Controllers\Teacher\AdvisoryController;
 use App\Http\Controllers\Teacher\AttendanceController;
+use App\Http\Controllers\Teacher\AuditLogController as TeacherAuditLogController;
 use App\Http\Controllers\Teacher\ClassSummaryController;
 use App\Http\Controllers\Teacher\PeriodPostController;
 use App\Http\Controllers\Teacher\ScoreController;
@@ -199,6 +202,12 @@ Route::middleware(['auth', 'role:admin', 'throttle:writes'])->prefix('admin')->n
     Route::patch('interventions/{gradingScheme}', [InterventionController::class, 'updateSuggestions'])->name('interventions.update');
     Route::patch('interventions/types/{interventionType}', [InterventionController::class, 'updateType'])->name('interventions.types.update');
 
+    // Subject sets: a fixed list of subjects applied to a section for a semester.
+    Route::get('subject-sets', [SubjectSetController::class, 'index'])->name('subject-sets.index');
+    Route::post('subject-sets', [SubjectSetController::class, 'store'])->name('subject-sets.store');
+    Route::patch('subject-sets/{subjectSet}', [SubjectSetController::class, 'update'])->name('subject-sets.update');
+    Route::post('subject-sets/{subjectSet}/apply', [SubjectSetController::class, 'apply'])->name('subject-sets.apply');
+
     // Read-only: audit entries are never edited or deleted.
     Route::get('audit-log', [AuditLogController::class, 'index'])->name('audit-log.index');
 
@@ -213,6 +222,9 @@ Route::middleware(['auth', 'role:admin', 'throttle:writes'])->prefix('admin')->n
 
 Route::middleware(['auth', 'role:teacher', 'throttle:writes'])->prefix('teacher')->name('teacher.')->group(function () {
     Route::get('/', SubjectLoadController::class)->name('home');
+    Route::get('advisory', [AdvisoryController::class, 'index'])->name('advisory.index');
+    Route::get('advisory/{section}/students/{student}', [AdvisoryController::class, 'student'])->name('advisory.student');
+    Route::get('audit-log', TeacherAuditLogController::class)->name('audit-log');
 
     Route::get('classes/{classOffering}/attendance', [AttendanceController::class, 'show'])->name('attendance.show');
     Route::post('classes/{classOffering}/attendance', [AttendanceController::class, 'store'])->name('attendance.store');

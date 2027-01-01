@@ -21,7 +21,7 @@ export default function Create({ teachers }: { teachers: TeacherOption[] }) {
             <div className="page">
                 <Heading
                     title="New section"
-                    description="A section may have an adviser (a teacher) or none."
+                    description="Every section needs an adviser (a teacher)."
                 />
 
                 <Form
@@ -77,16 +77,17 @@ export default function Create({ teachers }: { teachers: TeacherOption[] }) {
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="adviser_id">
-                                    Adviser (optional)
-                                </Label>
+                                <Label htmlFor="adviser_id">Adviser</Label>
                                 <select
                                     id="adviser_id"
                                     name="adviser_id"
+                                    required
                                     defaultValue=""
                                     className={selectClassName}
                                 >
-                                    <option value="">No adviser</option>
+                                    <option value="" disabled>
+                                        Select an adviser…
+                                    </option>
                                     {teachers.map((teacher) => (
                                         <option
                                             key={teacher.id}

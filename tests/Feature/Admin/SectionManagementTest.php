@@ -17,7 +17,7 @@ function sectionPayload(array $overrides = []): array
         'code' => 'STEM 11A',
         'year_level' => 'Grade 11',
         'strand' => null,
-        'adviser_id' => null,
+        'adviser_id' => Teacher::factory()->create()->id,
     ], $overrides);
 }
 
@@ -98,7 +98,7 @@ it('shows the section create page with teacher options', function () {
         );
 });
 
-it('creates a section with and without an adviser', function () {
+it('creates sections with their advisers', function () {
     $adviser = Teacher::factory()->create();
 
     $this->actingAs(sectionAdmin())
@@ -110,7 +110,7 @@ it('creates a section with and without an adviser', function () {
         ->assertRedirect(route('admin.sections.index'));
 
     expect(Section::where('code', 'STEM 11A')->first()?->adviser_id)->toBe($adviser->id)
-        ->and(Section::where('code', 'HUMSS 12B')->first()?->adviser_id)->toBeNull();
+        ->and(Section::where('code', 'HUMSS 12B')->first()?->adviser_id)->not->toBeNull();
 });
 
 it('rejects a duplicate section code on create', function () {
@@ -167,9 +167,9 @@ it('updates a section, including changing and clearing the adviser', function ()
             'year_level' => 'Grade 12',
             'adviser_id' => null,
         ])
-        ->assertRedirect(route('admin.sections.index'));
+        ->assertSessionHasErrors('adviser_id');
 
-    expect($section->fresh()->adviser_id)->toBeNull();
+    expect($section->fresh()->adviser_id)->toBe($adviser->id);
 });
 
 it('rejects a section code already used by another section on update', function () {
@@ -208,20 +208,20 @@ it('lets a section with a legacy year level stay unchanged on edit, but rejects 
 
     $this->actingAs(sectionAdmin())
         ->patch(route('admin.sections.update', $section), [
-            'code' => 'OLD-7', 'year_level' => 'Grade 7', 'adviser_id' => null,
+            'code' => 'OLD-7', 'year_level' => 'Grade 7', 'adviser_id' => $section->adviser_id,
         ])
         ->assertRedirect(route('admin.sections.index'));
 
     $this->actingAs(sectionAdmin())
         ->from(route('admin.sections.edit', $section))
         ->patch(route('admin.sections.update', $section), [
-            'code' => 'OLD-7', 'year_level' => 'Grade 9', 'adviser_id' => null,
+            'code' => 'OLD-7', 'year_level' => 'Grade 9', 'adviser_id' => $section->adviser_id,
         ])
         ->assertSessionHasErrors('year_level');
 
     $this->actingAs(sectionAdmin())
         ->patch(route('admin.sections.update', $section), [
-            'code' => 'OLD-7', 'year_level' => 'Grade 12', 'adviser_id' => null,
+            'code' => 'OLD-7', 'year_level' => 'Grade 12', 'adviser_id' => $section->adviser_id,
         ])
         ->assertRedirect(route('admin.sections.index'));
 
@@ -250,7 +250,7 @@ it('stores, clears and searches a section strand', function () {
             'code' => $section->code,
             'year_level' => $section->year_level,
             'strand' => '',
-            'adviser_id' => null,
+            'adviser_id' => $section->adviser_id,
         ])
         ->assertRedirect(route('admin.sections.index'));
 

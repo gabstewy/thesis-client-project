@@ -3,14 +3,16 @@
 namespace App\Services\Audit;
 
 use App\Models\AuditLog;
+use Closure;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class AuditLogQuery
 {
     /** @param array{event?: string|null, type?: string|null} $filters */
-    public function paginate(array $filters): LengthAwarePaginator
+    public function paginate(array $filters, ?Closure $scope = null): LengthAwarePaginator
     {
         return AuditLog::query()
+            ->when($scope, fn ($query) => $query->where($scope))
             ->with('user:id,name')
             ->when($filters['event'] ?? null, fn ($query, $event) => $query->where('event', $event))
             ->when($filters['type'] ?? null, fn ($query, $type) => $query->where('auditable_type', $type))

@@ -54,6 +54,7 @@ export const adminNavGroups: AdminNavGroup[] = [
             { title: 'Semesters', href: semestersIndex().url },
             { title: 'Subjects', href: subjectsIndex().url },
             { title: 'Sections', href: sectionsIndex().url },
+            { title: 'Subject Sets', href: '/admin/subject-sets' },
         ],
     },
     {

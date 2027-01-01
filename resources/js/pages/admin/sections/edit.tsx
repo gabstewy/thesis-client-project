@@ -106,16 +106,17 @@ export default function Edit({ section, teachers }: EditProps) {
                                 </div>
 
                                 <div className="grid gap-2">
-                                    <Label htmlFor="adviser_id">
-                                        Adviser (optional)
-                                    </Label>
+                                    <Label htmlFor="adviser_id">Adviser</Label>
                                     <select
                                         id="adviser_id"
                                         name="adviser_id"
+                                        required
                                         defaultValue={section.adviser_id ?? ''}
                                         className={selectClassName}
                                     >
-                                        <option value="">No adviser</option>
+                                        <option value="" disabled>
+                                            Select an adviser…
+                                        </option>
                                         {teachers.map((teacher) => (
                                             <option
                                                 key={teacher.id}

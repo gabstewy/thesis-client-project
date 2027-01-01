@@ -52,7 +52,7 @@ Route::get('dashboard', fn (Request $request) => redirect($request->user()->role
 // One group per role. "auth" = must be logged in, "role:x" = must have that role.
 // Every page added inside a group inherits both checks automatically.
 Route::middleware(['auth', 'role:admin', 'throttle:writes'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', fn () => Inertia::render('role-home', ['title' => 'Admin']))->name('home');
+    Route::get('/', fn () => Inertia::render('dashboard'))->name('home');
 
     // Students. "create" is registered before "{student}" routes so it is
     // never captured as a student id/parameter.

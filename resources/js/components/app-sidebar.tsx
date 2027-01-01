@@ -53,7 +53,8 @@ export function AppSidebar() {
     const navItems: NavItem[] =
         auth.user.role === 'admin'
             ? [
-                  ...mainNavItems,
+                  // The admin's home is /admin, so link there to highlight it.
+                  { title: 'Dashboard', href: '/admin', icon: LayoutGrid },
                   ...adminNavGroups.map((group): NavItem => ({
                       title: group.title,
                       href: group.href,

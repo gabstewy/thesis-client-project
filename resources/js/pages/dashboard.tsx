@@ -7,9 +7,11 @@ import type { Auth } from '@/types';
 
 const groupHelp: Record<string, string> = {
     People: 'Students, teachers and guardians, and their accounts.',
-    'School Setup': 'School years, semesters, sections and subjects.',
+    'School Setup':
+        'School years, semesters, subjects, sections and subject sets.',
     Classes: 'Class offerings, enrollments and term approvals.',
-    'Grading Rules': 'Schemes, weights, grade scale and interventions.',
+    'Grading Rules':
+        'Schemes, weights, grade scale, initial grade dates and interventions.',
     Notifications: 'Message wording and the delivery log.',
     'Audit Log': 'Who changed what, and when.',
 };

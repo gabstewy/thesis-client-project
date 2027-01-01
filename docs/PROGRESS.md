@@ -31,6 +31,8 @@ Decisions 34-43 record the choices made. A box is ticked only when both the auto
 - [ ] Patch 2 (`9039959`): school-wide initial grade release, stepped interventions, 30/30/40 exam weighting, one-term electives, grade descriptors, attendance alerts. Two test failures (a wrong relation name and a test setup error) were fixed before the commit; a full test run after the fix and the hand check are not yet confirmed.
 - [ ] Patch 3: mobile number registration with a confirmation code, and SMS consent. Tests and hand check pending.
 
+- [ ] Admin home fix (2027-01-01): `/admin` now shows the redesigned dashboard instead of a placeholder page. Tests and hand check pending.
+
 Waiting on the client's documents: e-class record layout, Excel import and export, SF9 and SF10 printing.
 Waiting on the school's decision: data retention period, privacy notice wording, SMS provider.
 
@@ -39,7 +41,6 @@ Waiting on the school's decision: data retention period, privacy notice wording,
 Exists: database and models, username login with role redirects, admin master data, the SHS grading rulebook, teacher worksheet and class summary, interventions, notifications with in-app inbox, attendance, student and parent read-only pages, audit log and hardening, and the round 2 work above.
 
 Known gaps:
-- The redesigned admin dashboard (`pages/dashboard.tsx`) is never shown, because `/dashboard` redirects to the role home and `/admin` renders the placeholder `role-home` page.
 - SMS uses the log driver only: confirmation codes and grade texts are written to `storage/logs/laravel.log`, not sent to phones.
 - The week-5 warning always checks the first term, so an elective that runs only in term 2 or 3 gets no early warning.
 - Deployment documents (Phase 9) are not written.

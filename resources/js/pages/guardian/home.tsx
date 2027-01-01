@@ -1,8 +1,12 @@
 import { Head } from '@inertiajs/react';
 import Heading from '@/components/heading';
+import PortalInitialGrades from '@/components/portal-initial-grades';
 import PortalTermGrades from '@/components/portal-term-grades';
 import type { PortalStudent } from '@/types/portal';
-import { AttendanceMonthSelector, AttendanceSummaryTable } from '@/components/attendance-summary';
+import {
+    AttendanceMonthSelector,
+    AttendanceSummaryTable,
+} from '@/components/attendance-summary';
 import type { AttendanceSummary } from '@/types/attendance';
 
 type GuardianHomeProps = {
@@ -35,10 +39,23 @@ export default function GuardianHome({ students, month }: GuardianHomeProps) {
                                         {student.student_no}
                                     </p>
                                 </div>
+                                <PortalInitialGrades
+                                    rows={student.initialGrades}
+                                />
                                 <PortalTermGrades classes={student.classes} />
-                                <section className="space-y-3"><h3 className="text-base font-semibold">Attendance</h3>
-                                    <AttendanceMonthSelector month={month} action="/guardian" />
-                                    <AttendanceSummaryTable rows={student.attendance as AttendanceSummary[]} />
+                                <section className="space-y-3">
+                                    <h3 className="text-base font-semibold">
+                                        Attendance
+                                    </h3>
+                                    <AttendanceMonthSelector
+                                        month={month}
+                                        action="/guardian"
+                                    />
+                                    <AttendanceSummaryTable
+                                        rows={
+                                            student.attendance as AttendanceSummary[]
+                                        }
+                                    />
                                 </section>
                             </section>
                         ))}

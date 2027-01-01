@@ -3,6 +3,7 @@ export type WorksheetColumn = {
     title: string;
     given_on: string | null;
     max_score: string | null;
+    exam_kind: string | null;
     has_scores: boolean;
     url: string;
 };
@@ -32,13 +33,19 @@ export type WorksheetResult = {
     term_grade: string | null;
     status_color: 'green' | 'yellow' | 'red' | null;
     status_label: string | null;
+    descriptor: string | null;
     is_complete: boolean;
 };
 
 export type WorksheetInterventionData = {
     period_grade_id: number;
+    next_step: { step: number; type_id: number; name: string } | null;
     suggestions: { id: number; name: string }[];
-    selected: { intervention_type_id: number; name: string; remarks: string | null }[];
+    selected: {
+        intervention_type_id: number;
+        name: string;
+        remarks: string | null;
+    }[];
 };
 
 export type WorksheetHeader = {

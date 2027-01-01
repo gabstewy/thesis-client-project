@@ -11,7 +11,7 @@ class AssessmentItem extends Model
 {
     use Audited;
 
-    protected $fillable = ['class_period_id', 'grade_component_id', 'title', 'given_on', 'max_score', 'sequence'];
+    protected $fillable = ['class_period_id', 'grade_component_id', 'title', 'given_on', 'max_score', 'sequence', 'exam_kind'];
 
     protected function casts(): array
     {

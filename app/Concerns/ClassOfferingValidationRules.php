@@ -3,6 +3,7 @@
 namespace App\Concerns;
 
 use App\Models\ClassOffering;
+use App\Models\GradingPeriod;
 use App\Models\GradingScheme;
 use App\Models\WeightProfile;
 use Closure;
@@ -44,6 +45,34 @@ trait ClassOfferingValidationRules
             ],
             'teacher_id' => ['nullable', 'integer', 'exists:teachers,id'],
             'room' => ['nullable', 'string', 'max:255'],
+            'grading_period_id' => [
+                'nullable',
+                'integer',
+                function (string $attribute, mixed $value, Closure $fail) use ($classOffering) {
+                    if ($value === null || $value === '') {
+                        return;
+                    }
+
+                    $term = GradingPeriod::find($value);
+                    $schemeId = $this->input('grading_scheme_id')
+                        ?: GradingScheme::query()->where('is_default', true)->value('id');
+
+                    if ($term === null || $term->parent_id !== null || (int) $term->grading_scheme_id !== (int) $schemeId) {
+                        $fail('Pick a term of the grading scheme this class uses.');
+
+                        return;
+                    }
+
+                    $hasOtherWork = $classOffering?->classPeriods()
+                        ->where('grading_period_id', '!=', $term->id)
+                        ->whereHas('assessmentItems')
+                        ->exists();
+
+                    if ($hasOtherWork) {
+                        $fail('This class already has score columns in another term.');
+                    }
+                },
+            ],
             'grading_scheme_id' => ['nullable', 'integer', 'exists:grading_schemes,id'],
             'weight_profile_id' => [
                 'nullable',

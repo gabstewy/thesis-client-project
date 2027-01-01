@@ -93,6 +93,7 @@ export const adminNavGroups: AdminNavGroup[] = [
                 href: interventionsLanding().url,
                 activeHrefs: [interventionsLanding().url],
             },
+            { title: 'Release & Escalation', href: '/admin/release-settings' },
         ],
     },
     {

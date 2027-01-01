@@ -14,6 +14,7 @@ type Props = {
         at_risk: number;
         watch: number;
         absences: number;
+        alerts: string[];
         url: string;
     }[];
 };
@@ -111,7 +112,19 @@ export default function Advisory({
                                                 <td>{student.subjects}</td>
                                                 <td>{student.at_risk}</td>
                                                 <td>{student.watch}</td>
-                                                <td>{student.absences}</td>
+                                                <td>
+                                                    {student.absences}
+                                                    {student.alerts.map(
+                                                        (alert) => (
+                                                            <span
+                                                                key={alert}
+                                                                className="block text-xs font-medium text-destructive"
+                                                            >
+                                                                {alert}
+                                                            </span>
+                                                        ),
+                                                    )}
+                                                </td>
                                             </tr>
                                         ))}
                                     </tbody>

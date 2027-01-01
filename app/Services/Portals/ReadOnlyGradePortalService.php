@@ -5,6 +5,7 @@ namespace App\Services\Portals;
 use App\Enums\EnrollmentStatus;
 use App\Models\Enrollment;
 use App\Models\Guardian;
+use App\Models\InitialGrade;
 use App\Models\PeriodGrade;
 use App\Models\Student;
 use App\Services\Attendance\AttendanceService;
@@ -18,6 +19,7 @@ class ReadOnlyGradePortalService
         return [
             'student' => $this->studentIdentity($student),
             'classes' => $this->classesFor($student),
+            'initialGrades' => $this->initialGradesFor($student),
         ];
     }
 
@@ -41,7 +43,10 @@ class ReadOnlyGradePortalService
             ->orderBy('last_name')
             ->orderBy('first_name')
             ->get()
-            ->map(fn (Student $student) => $this->studentIdentity($student) + ['classes' => $this->classesFor($student)])
+            ->map(fn (Student $student) => $this->studentIdentity($student) + [
+                'classes' => $this->classesFor($student),
+                'initialGrades' => $this->initialGradesFor($student),
+            ])
             ->values()
             ->all();
     }
@@ -68,6 +73,34 @@ class ReadOnlyGradePortalService
             'student_no' => $student->student_no,
             'name' => trim($student->first_name.' '.$student->last_name),
         ];
+    }
+
+    /**
+     * Released initial grades of terms that have no approved grade yet.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function initialGradesFor(Student $student): array
+    {
+        return InitialGrade::query()
+            ->whereHas('enrollment', fn ($query) => $query
+                ->where('student_id', $student->id)
+                ->where('status', EnrollmentStatus::Enrolled))
+            ->whereHas('classPeriod', fn ($query) => $query->where('status', '!=', 'approved'))
+            ->with(['release', 'classPeriod.gradingPeriod', 'classPeriod.classOffering.subject'])
+            ->get()
+            ->sortBy(fn (InitialGrade $row) => [$row->classPeriod->gradingPeriod->sequence, $row->classPeriod->classOffering->subject->title])
+            ->map(fn (InitialGrade $row) => [
+                'id' => $row->id,
+                'subject' => $row->classPeriod->classOffering->subject->title,
+                'term' => $row->classPeriod->gradingPeriod->name,
+                'grade' => $row->grade,
+                'descriptor' => $row->descriptor,
+                'status_label' => $row->status_label,
+                'released_on' => $row->release->released_at?->toDateString(),
+            ])
+            ->values()
+            ->all();
     }
 
     /** @return array<int, array<string, mixed>> */
@@ -113,6 +146,7 @@ class ReadOnlyGradePortalService
                             'grade' => $grade->total_grade,
                             'status_label' => $grade->status_label,
                             'status_color' => $grade->status_color,
+                            'descriptor' => $grade->descriptive_equivalent,
                             'approved_at' => $grade->classPeriod->approved_at?->toDateString(),
                         ])
                         ->values()

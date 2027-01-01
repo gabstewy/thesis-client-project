@@ -10,6 +10,9 @@ use InvalidArgumentException;
 
 class GradeCalculator
 {
+    /** Share of the exam component: two summative tests and the term exam. */
+    public const EXAM_WEIGHTS = ['summative_1' => '30', 'summative_2' => '30', 'term_exam' => '40'];
+
     public function calculate(ClassPeriod $classPeriod, Enrollment $enrollment): GradeResult
     {
         $offering = $classPeriod->classOffering()->firstOrFail();
@@ -117,6 +120,55 @@ class GradeCalculator
 
     private function componentRow($component, Collection $items): array
     {
+        // Labelled exam columns are weighted 30/30/40. With no labels the
+        // columns are pooled by points, like any other component.
+        $tally = $items->contains(fn ($item) => $item->exam_kind !== null)
+            ? $this->examTally($items)
+            : $this->tally($items);
+
+        return [
+            'code' => $component->code,
+            'name' => $component->name,
+            'weight' => $component->pivot->weight,
+            ...$tally,
+        ];
+    }
+
+    /** @return array{percent: ?string, counted: int, pending: int} */
+    private function examTally(Collection $items): array
+    {
+        $points = '0';
+        $weights = '0';
+        $counted = 0;
+        // A column without a label would be left out, so it counts as unfinished.
+        $pending = $items->whereNull('exam_kind')->count();
+
+        foreach (self::EXAM_WEIGHTS as $kind => $weight) {
+            $tally = $this->tally($items->where('exam_kind', $kind));
+            $counted += $tally['counted'];
+            $pending += $tally['pending'];
+
+            if ($tally['percent'] === null) {
+                // Nothing for this test yet.
+                $pending += $tally['pending'] === 0 ? 1 : 0;
+
+                continue;
+            }
+
+            $points = bcadd($points, bcmul($tally['percent'], $weight, 6), 6);
+            $weights = bcadd($weights, $weight, 6);
+        }
+
+        return [
+            'percent' => bccomp($weights, '0', 6) > 0 ? bcdiv($points, $weights, 4) : null,
+            'counted' => $counted,
+            'pending' => $pending,
+        ];
+    }
+
+    /** @return array{percent: ?string, counted: int, pending: int} */
+    private function tally(Collection $items): array
+    {
         $earned = '0';
         $possible = '0';
         $counted = 0;
@@ -144,9 +196,6 @@ class GradeCalculator
             : null;
 
         return [
-            'code' => $component->code,
-            'name' => $component->name,
-            'weight' => $component->pivot->weight,
             'percent' => $percent,
             'counted' => $counted,
             'pending' => $pending,

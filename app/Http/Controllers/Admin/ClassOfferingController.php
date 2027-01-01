@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreClassOfferingRequest;
 use App\Http\Requests\Admin\UpdateClassOfferingRequest;
 use App\Models\ClassOffering;
+use App\Models\GradingPeriod;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -99,6 +100,7 @@ class ClassOfferingController extends Controller
             'teachers' => $this->teacherOptions(),
             'gradingSchemes' => $this->gradingSchemeOptions(),
             'weightProfiles' => $this->weightProfileOptions(),
+            'terms' => $this->termOptions(),
         ]);
     }
 
@@ -108,6 +110,7 @@ class ClassOfferingController extends Controller
         $data['teacher_id'] = $data['teacher_id'] ?? null;
         $data['grading_scheme_id'] = $data['grading_scheme_id'] ?? null;
         $data['weight_profile_id'] = $data['weight_profile_id'] ?? null;
+        $data['grading_period_id'] = $data['grading_period_id'] ?? null;
 
         ClassOffering::create($data);
 
@@ -137,6 +140,7 @@ class ClassOfferingController extends Controller
                 'room' => $classOffering->room,
                 'grading_scheme_id' => $classOffering->grading_scheme_id,
                 'weight_profile_id' => $classOffering->weight_profile_id,
+                'grading_period_id' => $classOffering->grading_period_id,
                 'semester' => [
                     'id' => $classOffering->semester->id,
                     'name' => $classOffering->semester->name,
@@ -164,6 +168,7 @@ class ClassOfferingController extends Controller
             'teachers' => $this->teacherOptions(),
             'gradingSchemes' => $this->gradingSchemeOptions(),
             'weightProfiles' => $this->weightProfileOptions(),
+            'terms' => $this->termOptions(),
         ]);
     }
 
@@ -173,11 +178,25 @@ class ClassOfferingController extends Controller
         $data['teacher_id'] = $data['teacher_id'] ?? null;
         $data['grading_scheme_id'] = $data['grading_scheme_id'] ?? null;
         $data['weight_profile_id'] = $data['weight_profile_id'] ?? null;
+        $data['grading_period_id'] = $data['grading_period_id'] ?? null;
 
         $classOffering->update($data);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Class offering updated.')]);
 
         return to_route('admin.class-offerings.index');
+    }
+
+    /** @return array<int, array{id: int, label: string}> */
+    private function termOptions(): array
+    {
+        return GradingPeriod::query()
+            ->whereNull('parent_id')
+            ->with('scheme:id,name')
+            ->orderBy('grading_scheme_id')
+            ->orderBy('sequence')
+            ->get()
+            ->map(fn (GradingPeriod $term) => ['id' => $term->id, 'label' => $term->name.' only ('.$term->scheme->name.')'])
+            ->all();
     }
 }

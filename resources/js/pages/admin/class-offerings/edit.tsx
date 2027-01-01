@@ -26,6 +26,7 @@ type EditProps = {
     teachers: TeacherOption[];
     gradingSchemes: GradingSchemeOption[];
     weightProfiles: WeightProfileOption[];
+    terms: { id: number; label: string }[];
 };
 
 export default function Edit({
@@ -37,6 +38,7 @@ export default function Edit({
     teachers,
     gradingSchemes,
     weightProfiles,
+    terms,
 }: EditProps) {
     return (
         <>
@@ -210,6 +212,34 @@ export default function Edit({
                                     </select>
                                     <InputError
                                         message={errors.grading_scheme_id}
+                                    />
+                                </div>
+
+                                <div className="grid gap-2">
+                                    <Label htmlFor="grading_period_id">
+                                        Runs for
+                                    </Label>
+                                    <select
+                                        id="grading_period_id"
+                                        name="grading_period_id"
+                                        defaultValue={
+                                            classOffering.grading_period_id ??
+                                            ''
+                                        }
+                                        className={selectClassName}
+                                    >
+                                        <option value="">All terms</option>
+                                        {terms.map((term) => (
+                                            <option
+                                                key={term.id}
+                                                value={term.id}
+                                            >
+                                                {term.label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    <InputError
+                                        message={errors.grading_period_id}
                                     />
                                 </div>
 

@@ -23,6 +23,7 @@ type CreateProps = {
     teachers: TeacherOption[];
     gradingSchemes: GradingSchemeOption[];
     weightProfiles: WeightProfileOption[];
+    terms: { id: number; label: string }[];
 };
 
 export default function Create({
@@ -32,6 +33,7 @@ export default function Create({
     teachers,
     gradingSchemes,
     weightProfiles,
+    terms,
 }: CreateProps) {
     return (
         <>
@@ -195,6 +197,28 @@ export default function Create({
                                 </select>
                                 <InputError
                                     message={errors.grading_scheme_id}
+                                />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="grading_period_id">
+                                    Runs for
+                                </Label>
+                                <select
+                                    id="grading_period_id"
+                                    name="grading_period_id"
+                                    defaultValue={''}
+                                    className={selectClassName}
+                                >
+                                    <option value="">All terms</option>
+                                    {terms.map((term) => (
+                                        <option key={term.id} value={term.id}>
+                                            {term.label}
+                                        </option>
+                                    ))}
+                                </select>
+                                <InputError
+                                    message={errors.grading_period_id}
                                 />
                             </div>
 

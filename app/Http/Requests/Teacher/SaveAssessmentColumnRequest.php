@@ -21,6 +21,7 @@ class SaveAssessmentColumnRequest extends FormRequest
             'grade_component_id' => $creating ? ['required', 'integer'] : ['prohibited'],
             'title' => $creating ? ['nullable', 'string', 'max:100'] : ['required', 'string', 'max:100'],
             'given_on' => ['nullable', 'date'],
+            'exam_kind' => ['nullable', 'in:summative_1,summative_2,term_exam'],
             'max_score' => ['nullable', 'numeric', 'gt:0', 'lte:9999.99', 'decimal:0,2'],
         ];
     }

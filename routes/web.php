@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\GuardianController;
 use App\Http\Controllers\Admin\InterventionController;
 use App\Http\Controllers\Admin\MessageTemplateController;
 use App\Http\Controllers\Admin\NotificationDeliveryController;
+use App\Http\Controllers\Admin\ReleaseSettingController;
 use App\Http\Controllers\Admin\SchoolYearController;
 use App\Http\Controllers\Admin\SectionController;
 use App\Http\Controllers\Admin\SemesterController;
@@ -201,6 +202,12 @@ Route::middleware(['auth', 'role:admin', 'throttle:writes'])->prefix('admin')->n
     Route::get('interventions/{gradingScheme}', [InterventionController::class, 'edit'])->name('interventions.edit');
     Route::patch('interventions/{gradingScheme}', [InterventionController::class, 'updateSuggestions'])->name('interventions.update');
     Route::patch('interventions/types/{interventionType}', [InterventionController::class, 'updateType'])->name('interventions.types.update');
+
+    // Initial grade release dates and the intervention steps.
+    Route::get('release-settings', [ReleaseSettingController::class, 'index'])->name('release-settings.index');
+    Route::post('release-settings', [ReleaseSettingController::class, 'store'])->name('release-settings.store');
+    Route::post('release-settings/{initialRelease}/release', [ReleaseSettingController::class, 'release'])->name('release-settings.release');
+    Route::patch('release-settings/steps', [ReleaseSettingController::class, 'updateSteps'])->name('release-settings.steps');
 
     // Subject sets: a fixed list of subjects applied to a section for a semester.
     Route::get('subject-sets', [SubjectSetController::class, 'index'])->name('subject-sets.index');

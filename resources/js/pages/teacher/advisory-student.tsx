@@ -15,12 +15,15 @@ type Props = {
         id: number;
         subject: string;
         teacher: string | null;
+        alerts: string[];
         attendance: Record<'present' | 'absent' | 'late' | 'excused', number>;
         terms: {
             term: string;
             initial: string | null;
             grade: string | null;
             status: string | null;
+            descriptor: string | null;
+            next_step: { step: number; name: string } | null;
             state: string;
             interventions: string[];
         }[];
@@ -76,6 +79,14 @@ export default function AdvisoryStudent({
                                 {item.attendance.absent}, Excused{' '}
                                 {item.attendance.excused}
                             </p>
+                            {item.alerts.map((alert) => (
+                                <p
+                                    key={alert}
+                                    className="text-sm font-medium text-destructive"
+                                >
+                                    {alert}
+                                </p>
+                            ))}
                         </div>
                         {item.terms.length === 0 ? (
                             <p className="text-sm text-muted-foreground">
@@ -99,7 +110,14 @@ export default function AdvisoryStudent({
                                             <tr key={term.term}>
                                                 <th>{term.term}</th>
                                                 <td>{term.initial ?? '—'}</td>
-                                                <td>{term.grade ?? '—'}</td>
+                                                <td>
+                                                    {term.grade ?? '—'}
+                                                    {term.descriptor && (
+                                                        <span className="block text-xs text-muted-foreground">
+                                                            {term.descriptor}
+                                                        </span>
+                                                    )}
+                                                </td>
                                                 <td>{term.status ?? '—'}</td>
                                                 <td className="capitalize">
                                                     {term.state.replace(
@@ -111,6 +129,20 @@ export default function AdvisoryStudent({
                                                     {term.interventions.join(
                                                         ', ',
                                                     ) || '—'}
+                                                    {term.next_step && (
+                                                        <span className="block text-xs text-muted-foreground">
+                                                            Suggested step{' '}
+                                                            {
+                                                                term.next_step
+                                                                    .step
+                                                            }
+                                                            :{' '}
+                                                            {
+                                                                term.next_step
+                                                                    .name
+                                                            }
+                                                        </span>
+                                                    )}
                                                 </td>
                                             </tr>
                                         ))}

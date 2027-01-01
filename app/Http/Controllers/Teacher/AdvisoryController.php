@@ -10,6 +10,8 @@ use App\Models\PeriodGrade;
 use App\Models\Section;
 use App\Models\Semester;
 use App\Models\Student;
+use App\Services\Attendance\AttendanceAlerts;
+use App\Services\Grading\EscalationLadder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Inertia\Inertia;
@@ -34,13 +36,15 @@ class AdvisoryController extends Controller
         $enrollments = $semester === null ? collect() : $this->enrollments($section, $semester->id);
         $grades = $this->grades($enrollments);
         $attendance = $this->attendance($enrollments);
+        $codes = $section === null ? collect() : $section->classOfferings()->with('subject')->get()
+            ->mapWithKeys(fn ($offering) => [$offering->id => $offering->subject->code]);
 
         return Inertia::render('teacher/advisory', [
             'sections' => $sections->map(fn (Section $item) => ['id' => $item->id, 'code' => $item->code])->values(),
             'semesters' => $semesters->map(fn (Semester $item) => ['id' => $item->id, 'label' => $item->schoolYear->name.' · '.$item->name])->values(),
             'sectionId' => $section?->id,
             'semesterId' => $semester?->id,
-            'students' => $enrollments->map(function (Enrollment $enrollment) use ($grades, $attendance, $section, $semester) {
+            'students' => $enrollments->map(function (Enrollment $enrollment) use ($grades, $attendance, $codes, $section, $semester) {
                 // The latest computed grade of each subject.
                 $latest = ($grades->get($enrollment->id) ?? collect())
                     ->groupBy(fn (PeriodGrade $grade) => $grade->classPeriod->class_offering_id)
@@ -55,6 +59,10 @@ class AdvisoryController extends Controller
                     'at_risk' => $latest->where('status_color', 'Red')->count(),
                     'watch' => $latest->where('status_color', 'Yellow')->count(),
                     'absences' => $records->filter(fn (AttendanceRecord $record) => $record->status->value === 'absent')->count(),
+                    'alerts' => $records->groupBy('class_offering_id')
+                        ->flatMap(fn (Collection $rows, int $offeringId) => collect(app(AttendanceAlerts::class)->messages($rows))
+                            ->map(fn (string $message) => $codes->get($offeringId).': '.$message))
+                        ->values(),
                     'url' => route('teacher.advisory.student', [$section, $enrollment->student_id], false).'?semester='.$semester->id,
                 ];
             })->values(),
@@ -87,6 +95,7 @@ class AdvisoryController extends Controller
                     'id' => $offering->id,
                     'subject' => $offering->subject->code.' · '.$offering->subject->title,
                     'teacher' => $offering->teacher?->full_name,
+                    'alerts' => app(AttendanceAlerts::class)->messages($records->where('class_offering_id', $offering->id)),
                     'attendance' => collect(['present', 'absent', 'late', 'excused'])->mapWithKeys(fn (string $key) => [$key => $own->get($key, 0)]),
                     'terms' => $grades
                         ->filter(fn (PeriodGrade $grade) => $grade->classPeriod->class_offering_id === $offering->id)
@@ -96,6 +105,8 @@ class AdvisoryController extends Controller
                             'initial' => $grade->initial_grade,
                             'grade' => $grade->total_grade,
                             'status' => $grade->status_label,
+                            'descriptor' => $grade->descriptive_equivalent,
+                            'next_step' => app(EscalationLadder::class)->recommend($grade),
                             'state' => $grade->classPeriod->status->value,
                             'interventions' => $grade->interventions->map(fn ($item) => $item->interventionType->name)->values(),
                         ])->values(),

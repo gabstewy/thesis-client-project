@@ -10,11 +10,11 @@ class InterventionType extends Model
 {
     use Audited;
 
-    protected $fillable = ['name', 'description', 'is_active'];
+    protected $fillable = ['name', 'description', 'is_active', 'escalation_step'];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return ['is_active' => 'boolean', 'escalation_step' => 'integer'];
     }
 
     public function studentInterventions(): HasMany

@@ -188,6 +188,14 @@ export default function AttendancePage({
                                             <th>
                                                 {student.student_no} ·{' '}
                                                 {student.name}
+                                                {student.alerts.map((alert) => (
+                                                    <span
+                                                        key={alert}
+                                                        className="block text-xs font-medium text-destructive"
+                                                    >
+                                                        {alert}
+                                                    </span>
+                                                ))}
                                             </th>
                                             <td>
                                                 <select

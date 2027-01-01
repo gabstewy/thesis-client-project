@@ -22,6 +22,15 @@ class GradingScheme extends Model
         return ['passing_grade' => 'decimal:2', 'is_default' => 'boolean', 'uses_transmutation' => 'boolean'];
     }
 
+    /** The descriptor (e.g. "Advancing") whose range holds this grade. */
+    public function descriptorFor(float|int|string $grade): ?string
+    {
+        return $this->descriptorRows
+            ->filter(fn ($row) => (float) $row->min_score <= (float) $grade)
+            ->sortByDesc(fn ($row) => (float) $row->min_score)
+            ->first()?->descriptive_equivalent;
+    }
+
     public function periods(): HasMany
     {
         return $this->hasMany(GradingPeriod::class);

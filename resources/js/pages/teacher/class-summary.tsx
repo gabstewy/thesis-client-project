@@ -13,6 +13,7 @@ type ClassSummaryProps = {
         name: string;
         term_grades: (string | null)[];
         final_grade: number | null;
+        descriptor: string | null;
         is_provisional: boolean;
     }[];
 };
@@ -67,7 +68,14 @@ export default function ClassSummary({
                                             {student.term_grades[index] ?? '—'}
                                         </td>
                                     ))}
-                                    <td>{student.final_grade ?? '—'}</td>
+                                    <td>
+                                        {student.final_grade ?? '—'}
+                                        {student.descriptor && (
+                                            <span className="block text-xs text-muted-foreground">
+                                                {student.descriptor}
+                                            </span>
+                                        )}
+                                    </td>
                                     <td>
                                         {student.is_provisional ? (
                                             <Badge

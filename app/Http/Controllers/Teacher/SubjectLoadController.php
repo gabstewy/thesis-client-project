@@ -112,6 +112,7 @@ class SubjectLoadController extends Controller
                     'summary_url' => route('teacher.class-summary', $offering, false),
                     'attendance_url' => route('teacher.attendance.show', $offering, false),
                     'terms' => ($schemeId === null ? collect() : ($termsByScheme->get($schemeId) ?? collect()))
+                        ->filter(fn (GradingPeriod $term) => $offering->runsIn($term))
                         ->map(fn (GradingPeriod $term) => [
                             'id' => $term->id,
                             'name' => $term->name,

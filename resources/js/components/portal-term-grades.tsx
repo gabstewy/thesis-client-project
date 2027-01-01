@@ -56,11 +56,17 @@ export default function PortalTermGrades({ classes }: PortalTermGradesProps) {
                                         </td>
                                         <td className="px-4 py-3 font-medium">
                                             {term.grade}
+                                            {term.descriptor && (
+                                                <span className="block text-xs font-normal text-muted-foreground">
+                                                    {term.descriptor}
+                                                </span>
+                                            )}
                                         </td>
                                         <td className="px-4 py-3">
                                             <span
                                                 className={
-                                                    term.status_color === 'Green'
+                                                    term.status_color ===
+                                                    'Green'
                                                         ? 'text-green-700 dark:text-green-400'
                                                         : term.status_color ===
                                                             'Yellow'
@@ -71,7 +77,8 @@ export default function PortalTermGrades({ classes }: PortalTermGradesProps) {
                                                             : 'text-muted-foreground'
                                                 }
                                             >
-                                                {term.status_label ?? 'Approved'}
+                                                {term.status_label ??
+                                                    'Approved'}
                                             </span>
                                         </td>
                                         <td className="px-4 py-3 text-muted-foreground">

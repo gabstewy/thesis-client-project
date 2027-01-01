@@ -23,7 +23,10 @@ class GuardianPortalController extends Controller
 
         $gradeStudents = collect($portal->forGuardian($guardian))->keyBy('id');
         $students = collect($portal->attendanceForGuardian($guardian, Carbon::createFromFormat('Y-m', $month), $attendance))
-            ->map(fn (array $student) => $student + ['classes' => $gradeStudents->get($student['id'])['classes'] ?? []])
+            ->map(fn (array $student) => $student + [
+                'classes' => $gradeStudents->get($student['id'])['classes'] ?? [],
+                'initialGrades' => $gradeStudents->get($student['id'])['initialGrades'] ?? [],
+            ])
             ->all();
 
         return Inertia::render('guardian/home', ['month' => $month, 'students' => $students]);

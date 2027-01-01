@@ -24,7 +24,7 @@ trait WorksheetAccess
         }
 
         // Decision 18: a class uses the top-level periods of its effective scheme.
-        abort_unless((int) $term->grading_scheme_id === (int) $scheme->id && $term->parent_id === null, 404);
+        abort_unless((int) $term->grading_scheme_id === (int) $scheme->id && $term->parent_id === null && $offering->runsIn($term), 404);
 
         try {
             $profile = $offering->effectiveWeightProfile();

@@ -71,6 +71,7 @@ export type ClassOfferingSummary = {
     room: string | null;
     grading_scheme_id: number | null;
     weight_profile_id: number | null;
+    grading_period_id?: number | null;
     semester: {
         id: number;
         name: string;

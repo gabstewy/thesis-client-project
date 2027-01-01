@@ -11,10 +11,8 @@ class ClassFinalGradeService
     public function summarize(ClassOffering $classOffering): array
     {
         $scheme = $classOffering->effectiveScheme();
-        $terms = $scheme->periods()
-            ->whereNull('parent_id')
-            ->orderBy('sequence')
-            ->get(['id', 'name']);
+        // A one-term elective has one term, so its final grade is that term's grade.
+        $terms = $classOffering->terms();
         $enrollments = $classOffering->enrollments()
             ->where('status', EnrollmentStatus::Enrolled)
             ->whereHas('student', fn ($query) => $query->where('is_active', true))
@@ -35,7 +33,7 @@ class ClassFinalGradeService
 
         return [
             'terms' => $terms->values()->map(fn ($term) => ['id' => $term->id, 'name' => $term->name]),
-            'students' => $enrollments->map(function ($enrollment) use ($grades, $terms) {
+            'students' => $enrollments->map(function ($enrollment) use ($grades, $terms, $scheme) {
                 $byTerm = ($grades->get($enrollment->id) ?? collect())
                     ->keyBy(fn (PeriodGrade $grade) => $grade->classPeriod->grading_period_id);
                 $termGrades = $terms->map(fn ($term) => $byTerm->get($term->id)?->total_grade)->values();
@@ -56,6 +54,7 @@ class ClassFinalGradeService
                     'name' => $enrollment->student->last_name.', '.$enrollment->student->first_name,
                     'term_grades' => $termGrades,
                     'final_grade' => $finalGrade,
+                    'descriptor' => $finalGrade === null ? null : $scheme->descriptorFor($finalGrade),
                     'is_provisional' => $isProvisional,
                 ];
             })->values(),

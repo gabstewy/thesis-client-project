@@ -39,6 +39,7 @@ class SchemeSeeder extends Seeder
             $this->weightProfiles($scheme, $components);
             $this->statusRules($scheme);
             $this->transmutationRows($scheme);
+            $this->descriptorRows($scheme);
         });
     }
 
@@ -138,11 +139,18 @@ class SchemeSeeder extends Seeder
     {
         $interventionTypes = [];
 
+        $steps = ['One-on-One Consultation' => 1, 'Remedial Classes' => 2, 'Parent Conference' => 3];
+
         foreach (['One-on-One Consultation', 'Remedial Classes', 'Parent Conference', 'Reinforcement'] as $name) {
             $interventionTypes[$name] = InterventionType::updateOrCreate(
                 ['name' => $name],
                 ['description' => null, 'is_active' => true]
             );
+
+            // Only a new type gets a step, so seeding again keeps the admin's choice.
+            if ($interventionTypes[$name]->wasRecentlyCreated) {
+                $interventionTypes[$name]->update(['escalation_step' => $steps[$name] ?? null]);
+            }
         }
 
         // ASSUMPTION: color cut-offs and per-color suggestions below
@@ -164,6 +172,23 @@ class SchemeSeeder extends Seeder
                 fn (string $name) => $interventionTypes[$name]->id,
                 $definition['suggestions']
             ));
+        }
+    }
+
+    /** Only when the scheme has none, so edited descriptors survive a re-seed. */
+    private function descriptorRows(GradingScheme $scheme): void
+    {
+        if (GradeScaleRow::query()->where('grading_scheme_id', $scheme->id)->where('type', GradeScaleRow::TYPE_DESCRIPTOR)->exists()) {
+            return;
+        }
+
+        foreach (['0.00' => 'Emerging', '65.00' => 'Developing', '75.00' => 'Connecting', '80.00' => 'Benchmarking', '90.00' => 'Advancing'] as $min => $label) {
+            GradeScaleRow::create([
+                'grading_scheme_id' => $scheme->id,
+                'type' => GradeScaleRow::TYPE_DESCRIPTOR,
+                'min_score' => $min,
+                'descriptive_equivalent' => $label,
+            ]);
         }
     }
 

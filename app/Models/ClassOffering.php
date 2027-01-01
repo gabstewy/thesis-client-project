@@ -17,7 +17,7 @@ class ClassOffering extends Model
     /** @use HasFactory<ClassOfferingFactory> */
     use HasFactory;
 
-    protected $fillable = ['semester_id', 'section_id', 'subject_id', 'teacher_id', 'room', 'grading_scheme_id', 'weight_profile_id'];
+    protected $fillable = ['semester_id', 'section_id', 'subject_id', 'teacher_id', 'room', 'grading_scheme_id', 'weight_profile_id', 'grading_period_id'];
 
     public function semester(): BelongsTo
     {
@@ -59,6 +59,21 @@ class ClassOffering extends Model
     public function weightProfile(): BelongsTo
     {
         return $this->belongsTo(WeightProfile::class);
+    }
+
+    /** The top-level terms this class runs in: all of them, or the one term of an elective. */
+    public function terms(): Collection
+    {
+        return $this->effectiveScheme()->periods()
+            ->whereNull('parent_id')
+            ->when($this->grading_period_id, fn ($query, $id) => $query->whereKey($id))
+            ->orderBy('sequence')
+            ->get();
+    }
+
+    public function runsIn(GradingPeriod $term): bool
+    {
+        return $this->grading_period_id === null || (int) $this->grading_period_id === (int) $term->id;
     }
 
     public function effectiveScheme(): GradingScheme

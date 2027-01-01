@@ -15,6 +15,7 @@ use App\Models\GradingScheme;
 use App\Models\PeriodGrade;
 use App\Models\Score;
 use App\Models\WeightProfile;
+use App\Services\Grading\EscalationLadder;
 use App\Services\Grading\PeriodGradeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -88,17 +89,24 @@ class WorksheetController extends Controller
             'term_grade' => $grade->total_grade,
             'status_color' => $grade->status_color,
             'status_label' => $grade->status_label,
+            'descriptor' => $grade->descriptive_equivalent,
             'is_complete' => $this->isComplete($grade),
         ])->values();
         $statusActions = $scheme->statusRules()
             ->with(['interventionTypes' => fn ($query) => $query->where('is_active', true)])
             ->get()
             ->keyBy('color');
+        $ladder = app(EscalationLadder::class);
+        $nextSteps = $periodGrades->mapWithKeys(fn (PeriodGrade $grade) => [$grade->id => $ladder->recommend($grade)]);
         $interventions = $periodGrades->mapWithKeys(fn (PeriodGrade $grade) => [
             $grade->enrollment_id => [
                 'period_grade_id' => $grade->id,
+                'next_step' => $nextSteps[$grade->id],
                 'suggestions' => ($statusActions->get($grade->status_color)?->interventionTypes ?? collect())
                     ->map(fn ($type) => ['id' => $type->id, 'name' => $type->name])
+                    ->when($nextSteps[$grade->id], fn ($types, $next) => $types
+                        ->push(['id' => $next['type_id'], 'name' => $next['name']])
+                        ->unique('id'))
                     ->values(),
                 'selected' => $grade->interventions->map(fn ($intervention) => [
                     'intervention_type_id' => $intervention->intervention_type_id,
@@ -130,6 +138,7 @@ class WorksheetController extends Controller
                     'title' => $item->title,
                     'given_on' => $item->given_on?->toDateString(),
                     'max_score' => $item->max_score,
+                    'exam_kind' => $item->exam_kind,
                     'has_scores' => (bool) $item->scores_exists,
                     'url' => route('teacher.worksheet.columns.update', [...$params, $item], false),
                 ])->values(),
@@ -197,6 +206,9 @@ class WorksheetController extends Controller
         }
 
         $assessmentItem->update([
+            ...(array_key_exists('exam_kind', $data) && $assessmentItem->component->code === 'EX'
+                ? ['exam_kind' => $data['exam_kind']]
+                : []),
             'title' => $data['title'],
             'given_on' => $data['given_on'] ?? null,
             'max_score' => $data['max_score'] ?? null,
@@ -234,7 +246,7 @@ class WorksheetController extends Controller
         }
 
         // Decision 18: a class uses the top-level periods of its effective scheme.
-        abort_unless((int) $term->grading_scheme_id === (int) $scheme->id && $term->parent_id === null, 404);
+        abort_unless((int) $term->grading_scheme_id === (int) $scheme->id && $term->parent_id === null && $offering->runsIn($term), 404);
 
         try {
             $profile = $offering->effectiveWeightProfile();

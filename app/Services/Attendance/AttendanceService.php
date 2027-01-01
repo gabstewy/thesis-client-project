@@ -64,8 +64,13 @@ class AttendanceService
             ->whereDate('attended_on', $date->toDateString())
             ->get()
             ->keyBy('enrollment_id');
+        $history = AttendanceRecord::query()
+            ->where('class_offering_id', $offering->id)
+            ->get()
+            ->groupBy('enrollment_id');
+        $alerts = new AttendanceAlerts;
 
-        return $enrollments->map(function (Enrollment $enrollment) use ($marks): array {
+        return $enrollments->map(function (Enrollment $enrollment) use ($marks, $history, $alerts): array {
             $mark = $marks->get($enrollment->id);
 
             return [
@@ -74,6 +79,7 @@ class AttendanceService
                 'name' => trim($enrollment->student->first_name.' '.$enrollment->student->last_name),
                 'status' => $mark?->status?->value,
                 'remarks' => $mark?->remarks,
+                'alerts' => $alerts->messages($history->get($enrollment->id, collect())),
             ];
         })->all();
     }

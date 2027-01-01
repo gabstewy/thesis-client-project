@@ -1,8 +1,12 @@
 import { Head } from '@inertiajs/react';
 import Heading from '@/components/heading';
+import PortalInitialGrades from '@/components/portal-initial-grades';
 import PortalTermGrades from '@/components/portal-term-grades';
-import type { PortalClass } from '@/types/portal';
-import { AttendanceMonthSelector, AttendanceSummaryTable } from '@/components/attendance-summary';
+import type { PortalClass, PortalInitialGrade } from '@/types/portal';
+import {
+    AttendanceMonthSelector,
+    AttendanceSummaryTable,
+} from '@/components/attendance-summary';
 import type { AttendanceSummary } from '@/types/attendance';
 
 type StudentHomeProps = {
@@ -11,11 +15,18 @@ type StudentHomeProps = {
         name: string;
     };
     classes: PortalClass[];
+    initialGrades: PortalInitialGrade[];
     month: string;
     attendance: AttendanceSummary[];
 };
 
-export default function StudentHome({ student, classes, month, attendance }: StudentHomeProps) {
+export default function StudentHome({
+    student,
+    classes,
+    initialGrades,
+    month,
+    attendance,
+}: StudentHomeProps) {
     return (
         <>
             <Head title="My grades" />
@@ -27,8 +38,13 @@ export default function StudentHome({ student, classes, month, attendance }: Stu
                 <p className="text-sm text-muted-foreground">
                     This demo shows term grades after admin approval.
                 </p>
+                <PortalInitialGrades rows={initialGrades} />
                 <PortalTermGrades classes={classes} />
-                <section className="space-y-3"><Heading title="Attendance" description="Your monthly attendance by subject." />
+                <section className="space-y-3">
+                    <Heading
+                        title="Attendance"
+                        description="Your monthly attendance by subject."
+                    />
                     <AttendanceMonthSelector month={month} action="/student" />
                     <AttendanceSummaryTable rows={attendance} />
                 </section>

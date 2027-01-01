@@ -38,13 +38,16 @@ function cellKey(enrollmentId: number, itemId: number) {
 function ColumnRow({
     column,
     editable,
+    isExam,
 }: {
     column: WorksheetColumn;
     editable: boolean;
+    isExam: boolean;
 }) {
     const [title, setTitle] = useState(column.title);
     const [givenOn, setGivenOn] = useState(column.given_on ?? '');
     const [max, setMax] = useState(column.max_score ?? '');
+    const [kind, setKind] = useState(column.exam_kind ?? '');
     const save = () =>
         router.patch(
             column.url,
@@ -52,6 +55,7 @@ function ColumnRow({
                 title,
                 given_on: givenOn || null,
                 max_score: max === '' ? null : max,
+                ...(isExam ? { exam_kind: kind || null } : {}),
             },
             { preserveScroll: true },
         );
@@ -96,6 +100,20 @@ function ColumnRow({
                 onChange={(e) => setMax(e.target.value)}
                 aria-label="Maximum points"
             />
+            {isExam && (
+                <select
+                    className="form-select w-48"
+                    value={kind}
+                    disabled={!editable}
+                    onChange={(e) => setKind(e.target.value)}
+                    aria-label="Type of test"
+                >
+                    <option value="">No test type</option>
+                    <option value="summative_1">Summative test 1 (30%)</option>
+                    <option value="summative_2">Summative test 2 (30%)</option>
+                    <option value="term_exam">Term exam (40%)</option>
+                </select>
+            )}
             <Button
                 size="sm"
                 variant="outline"
@@ -181,6 +199,12 @@ function InterventionCell({
 
     return (
         <div className="min-w-56 space-y-2">
+            {data.next_step && (
+                <p className="text-xs font-medium">
+                    Next step: {data.next_step.step} of 3 ·{' '}
+                    {data.next_step.name}
+                </p>
+            )}
             {options.length === 0 && (
                 <p className="text-xs text-muted-foreground">
                     No suggested actions for this status.
@@ -474,11 +498,20 @@ export default function Worksheet({
                                             {component.name} ({component.weight}
                                             %)
                                         </h2>
+                                        {component.code === 'EX' && (
+                                            <p className="text-xs text-muted-foreground">
+                                                Give every column a test type to
+                                                weigh them 30/30/40. With no
+                                                types, points are simply added
+                                                up.
+                                            </p>
+                                        )}
                                         {component.columns.map((column) => (
                                             <ColumnRow
                                                 key={column.id}
                                                 column={column}
                                                 editable={editable}
+                                                isExam={component.code === 'EX'}
                                             />
                                         ))}
                                         <Button
@@ -734,6 +767,11 @@ export default function Worksheet({
                                                 </td>
                                                 <td>
                                                     {result?.term_grade ?? '—'}
+                                                    {result?.descriptor && (
+                                                        <span className="block text-xs text-muted-foreground">
+                                                            {result.descriptor}
+                                                        </span>
+                                                    )}
                                                 </td>
                                                 <td>
                                                     {result?.status_label ? (

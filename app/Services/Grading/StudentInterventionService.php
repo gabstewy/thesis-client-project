@@ -30,6 +30,9 @@ class StudentInterventionService
                 ->where('color', $grade->status_color)
                 ->with(['interventionTypes' => fn ($query) => $query->where('is_active', true)])
                 ->first()?->interventionTypes->pluck('id')->all() ?? [];
+            if ($next = app(EscalationLadder::class)->recommend($grade)) {
+                $suggestions[] = $next['type_id'];
+            }
             $selectedIds = array_map(fn ($item) => (int) $item['intervention_type_id'], $items);
 
             if (array_diff($selectedIds, $suggestions) !== []) {

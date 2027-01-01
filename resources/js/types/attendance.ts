@@ -6,6 +6,7 @@ export type AttendanceStudent = {
     name: string;
     status: AttendanceStatus | null;
     remarks: string | null;
+    alerts: string[];
 };
 
 export type AttendanceSummary = {
@@ -20,7 +21,10 @@ export type AttendanceSummary = {
     rate: string | null;
 };
 
-export type AttendanceMonthRow = Omit<AttendanceSummary, 'class_offering_id' | 'subject' | 'section'> & {
+export type AttendanceMonthRow = Omit<
+    AttendanceSummary,
+    'class_offering_id' | 'subject' | 'section'
+> & {
     enrollment_id: number;
     student_no: string;
     name: string;

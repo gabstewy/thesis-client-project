@@ -43,7 +43,9 @@ class AttendanceController extends Controller
             ->all();
         $service->record($classOffering, Carbon::parse($request->validated('date')), $rows, $request->user());
 
-        return back()->with('success', 'Attendance saved.');
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Attendance saved.']);
+
+        return back();
     }
 
     public function summary(ClassOffering $classOffering, AttendanceMonthRequest $request, AttendanceService $service): Response

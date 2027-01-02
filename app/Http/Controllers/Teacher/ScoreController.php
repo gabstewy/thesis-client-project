@@ -15,6 +15,7 @@ use App\Services\Grading\PeriodGradeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
 
 class ScoreController extends Controller
 {
@@ -118,6 +119,8 @@ class ScoreController extends Controller
         foreach (array_unique($affectedEnrollmentIds) as $enrollmentId) {
             app(PeriodGradeService::class)->recompute($period, Enrollment::find($enrollmentId));
         }
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Scores saved.']);
 
         return back();
     }

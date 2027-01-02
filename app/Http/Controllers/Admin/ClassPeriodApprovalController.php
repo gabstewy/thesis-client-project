@@ -53,6 +53,8 @@ class ClassPeriodApprovalController extends Controller
             abort(403, $exception->getMessage());
         }
 
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Term approved.']);
+
         return back();
     }
 }

@@ -17,17 +17,18 @@ import { index as teachersIndex } from '@/routes/admin/teachers';
 import { index as weightProfilesIndex } from '@/routes/admin/weight-profiles';
 
 /**
- * The admin sidebar groups (Step C revision): five entries, each with
- * its own tabs. Every tab keeps the URL it always had; this file is
- * the single source of truth shared by the sidebar and TabLayout.
- * The Scheme tab lands on the grading-rules redirect (which opens
- * the default scheme), so it additionally matches the schemes index
- * path itself.
+ * The admin sidebar groups, their tabs, and the related pages inside a
+ * tab. Every page keeps its own URL; the sidebar and TabLayout share this.
  */
-export type AdminTab = {
+export type AdminPage = {
     title: string;
     href: string;
     activeHrefs?: string[];
+};
+
+/** A tab may hold two closely related pages, shown as a second row. */
+export type AdminTab = AdminPage & {
+    pages?: AdminPage[];
 };
 
 export type AdminNavGroup = {
@@ -50,11 +51,23 @@ export const adminNavGroups: AdminNavGroup[] = [
         title: 'School Setup',
         href: schoolYearsIndex().url,
         tabs: [
-            { title: 'School Years', href: schoolYearsIndex().url },
-            { title: 'Semesters', href: semestersIndex().url },
-            { title: 'Subjects', href: subjectsIndex().url },
+            {
+                title: 'Calendar',
+                href: schoolYearsIndex().url,
+                pages: [
+                    { title: 'School Years', href: schoolYearsIndex().url },
+                    { title: 'Semesters', href: semestersIndex().url },
+                ],
+            },
+            {
+                title: 'Subjects',
+                href: subjectsIndex().url,
+                pages: [
+                    { title: 'All Subjects', href: subjectsIndex().url },
+                    { title: 'Subject Sets', href: '/admin/subject-sets' },
+                ],
+            },
             { title: 'Sections', href: sectionsIndex().url },
-            { title: 'Subject Sets', href: '/admin/subject-sets' },
         ],
     },
     {
@@ -64,6 +77,7 @@ export const adminNavGroups: AdminNavGroup[] = [
             { title: 'Class Offerings', href: classOfferingsIndex().url },
             { title: 'Enrollments', href: enrollmentsIndex().url },
             { title: 'Term Approvals', href: '/admin/class-periods' },
+            { title: 'Initial Grades', href: '/admin/release-settings' },
         ],
     },
     {
@@ -73,41 +87,55 @@ export const adminNavGroups: AdminNavGroup[] = [
             {
                 title: 'Scheme',
                 href: gradingRulesLanding().url,
-                activeHrefs: [gradingSchemesIndex().url],
+                pages: [
+                    {
+                        title: 'Schemes',
+                        href: gradingRulesLanding().url,
+                        activeHrefs: [gradingSchemesIndex().url],
+                    },
+                    { title: 'Terms', href: gradingPeriodsIndex().url },
+                ],
             },
-            { title: 'Periods', href: gradingPeriodsIndex().url },
-            { title: 'Components', href: gradeComponentsIndex().url },
-            { title: 'Weight Profiles', href: weightProfilesIndex().url },
+            {
+                title: 'Weights',
+                href: weightProfilesIndex().url,
+                pages: [
+                    {
+                        title: 'Weight Profiles',
+                        href: weightProfilesIndex().url,
+                    },
+                    { title: 'Components', href: gradeComponentsIndex().url },
+                ],
+            },
             {
                 title: 'Grade Scale',
                 href: gradeScaleLanding().url,
-                activeHrefs: [gradeScaleLanding().url],
-            },
-            {
-                title: 'Status Colors',
-                href: statusColorsLanding().url,
-                activeHrefs: [statusColorsLanding().url],
+                pages: [
+                    { title: 'Scale', href: gradeScaleLanding().url },
+                    { title: 'Status Colors', href: statusColorsLanding().url },
+                ],
             },
             {
                 title: 'Interventions',
                 href: interventionsLanding().url,
-                activeHrefs: [interventionsLanding().url],
+                pages: [
+                    { title: 'Actions', href: interventionsLanding().url },
+                    {
+                        title: 'Escalation Steps',
+                        href: '/admin/escalation-steps',
+                    },
+                ],
             },
-            { title: 'Release & Escalation', href: '/admin/release-settings' },
         ],
     },
     {
-        title: 'Notifications',
+        title: 'System',
         href: '/admin/message-templates',
         tabs: [
-            { title: 'Templates', href: '/admin/message-templates' },
+            { title: 'Message Templates', href: '/admin/message-templates' },
             { title: 'Delivery Log', href: '/admin/notification-deliveries' },
+            { title: 'Audit Log', href: '/admin/audit-log' },
         ],
-    },
-    {
-        title: 'Audit Log',
-        href: '/admin/audit-log',
-        tabs: [{ title: 'Activity', href: '/admin/audit-log' }],
     },
 ];
 
@@ -117,9 +145,11 @@ function pathMatches(path: string, href: string): boolean {
 
 /** Whether `path` belongs to a tab (its own URL or a declared alias). */
 export function tabMatchesPath(tab: AdminTab, path: string): boolean {
-    const hrefs = [tab.href, ...(tab.activeHrefs ?? [])];
-
-    return hrefs.some((href) => pathMatches(path, href));
+    return [tab, ...(tab.pages ?? [])].some((page) =>
+        [page.href, ...(page.activeHrefs ?? [])].some((href) =>
+            pathMatches(path, href),
+        ),
+    );
 }
 
 /** The nav group a URL belongs to, or null outside the admin groups. */

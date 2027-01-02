@@ -33,6 +33,8 @@ Decisions 34-43 record the choices made. A box is ticked only when both the auto
 
 - [ ] Admin home fix (2027-01-01): `/admin` now shows the redesigned dashboard instead of a placeholder page. Tests and hand check pending.
 
+- [ ] Ease-of-use pass (2027-01-01, decision 44): fewer tabs, admin "Needs attention" list and shortcuts, clearer menu names, save confirmations. Tests and hand check pending.
+
 Waiting on the client's documents: e-class record layout, Excel import and export, SF9 and SF10 printing.
 Waiting on the school's decision: data retention period, privacy notice wording, SMS provider.
 

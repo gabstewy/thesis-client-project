@@ -16,13 +16,11 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** The school-wide initial grade dates and the intervention steps. */
+/** The school-wide initial grade dates, and (on its own page) the intervention steps. */
 class ReleaseSettingController extends Controller
 {
     public function index(): Response
     {
-        $types = InterventionType::query()->where('is_active', true)->orderBy('name')->get();
-
         return Inertia::render('admin/release-settings/index', [
             'releases' => InitialRelease::query()
                 ->with(['semester.schoolYear', 'gradingPeriod'])
@@ -42,6 +40,14 @@ class ReleaseSettingController extends Controller
             'terms' => GradingPeriod::query()->whereNull('parent_id')->with('scheme')
                 ->orderBy('grading_scheme_id')->orderBy('sequence')->get()
                 ->map(fn (GradingPeriod $term) => ['id' => $term->id, 'label' => $term->name.' ('.$term->scheme->name.')']),
+        ]);
+    }
+
+    public function steps(): Response
+    {
+        $types = InterventionType::query()->where('is_active', true)->orderBy('name')->get();
+
+        return Inertia::render('admin/escalation-steps/index', [
             'types' => $types->map(fn (InterventionType $type) => ['id' => $type->id, 'name' => $type->name]),
             'steps' => collect([1, 2, 3])->map(fn (int $step) => $types->firstWhere('escalation_step', $step)?->id),
         ]);
@@ -66,6 +72,8 @@ class ReleaseSettingController extends Controller
 
         $release->release_on = $data['release_on'];
         $release->save();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Release date saved.']);
 
         return back();
     }

@@ -34,17 +34,8 @@ const groupIcons: Record<string, LucideIcon> = {
     'School Setup': Building2,
     Classes: Presentation,
     'Grading Rules': Scale,
-    Notifications: MessageSquare,
-    'Audit Log': ClipboardList,
+    System: MessageSquare,
 };
-
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
-];
 
 export function AppSidebar() {
     const { auth, unread_notifications } = usePage<{ auth: Auth }>().props;
@@ -65,7 +56,7 @@ export function AppSidebar() {
               ]
             : auth.user.role === 'teacher'
               ? [
-                    ...mainNavItems,
+                    { title: 'My Classes', href: '/teacher', icon: LayoutGrid },
                     {
                         title: 'My Advisory',
                         href: '/teacher/advisory',
@@ -77,7 +68,24 @@ export function AppSidebar() {
                         icon: ClipboardList,
                     },
                 ]
-              : [...mainNavItems];
+              : [
+                    auth.user.role === 'student'
+                        ? {
+                              title: 'My Grades',
+                              href: '/student',
+                              icon: LayoutGrid,
+                          }
+                        : {
+                              title: 'My Children',
+                              href: '/guardian',
+                              icon: LayoutGrid,
+                          },
+                    {
+                        title: 'Mobile Number',
+                        href: '/settings/mobile',
+                        icon: MessageSquare,
+                    },
+                ];
 
     navItems.push({
         // ASSUMPTION: admins see "My Notifications", because their menu also has a "Notifications" management group.

@@ -56,15 +56,20 @@ export default function ClassPeriods({
                                         <td className="text-right">
                                             <Button
                                                 size="sm"
-                                                onClick={() =>
-                                                    router.patch(
-                                                        period.approve_url,
-                                                        {},
-                                                        {
-                                                            preserveScroll: true,
-                                                        },
+                                                onClick={() => {
+                                                    if (
+                                                        window.confirm(
+                                                            `Approve ${period.subject}, ${period.section}, ${period.term}? Students and parents will see these grades.`,
+                                                        )
                                                     )
-                                                }
+                                                        router.patch(
+                                                            period.approve_url,
+                                                            {},
+                                                            {
+                                                                preserveScroll: true,
+                                                            },
+                                                        );
+                                                }}
                                             >
                                                 Approve
                                             </Button>

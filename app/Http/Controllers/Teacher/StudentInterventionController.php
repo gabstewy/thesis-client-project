@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Services\Grading\StudentInterventionService;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
+use Inertia\Inertia;
 
 class StudentInterventionController extends Controller
 {
@@ -38,6 +39,8 @@ class StudentInterventionController extends Controller
         } catch (DomainException $exception) {
             abort(403, $exception->getMessage());
         }
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Actions saved.']);
 
         return back();
     }

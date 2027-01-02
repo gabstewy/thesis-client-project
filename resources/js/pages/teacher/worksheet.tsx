@@ -452,16 +452,23 @@ export default function Worksheet({
                                 </Button>
                                 <Button
                                     variant="outline"
-                                    disabled={!editable}
-                                    onClick={() =>
-                                        router.post(
-                                            postUrl ?? '',
-                                            {},
-                                            { preserveScroll: true },
+                                    disabled={!editable || dirty.length > 0}
+                                    onClick={() => {
+                                        if (
+                                            window.confirm(
+                                                'Post this term? You will not be able to change its scores after this.',
+                                            )
                                         )
-                                    }
+                                            router.post(
+                                                postUrl ?? '',
+                                                {},
+                                                { preserveScroll: true },
+                                            );
+                                    }}
                                 >
-                                    Post term
+                                    {dirty.length > 0
+                                        ? 'Save before posting'
+                                        : 'Post term'}
                                 </Button>
                             </div>
                         </div>

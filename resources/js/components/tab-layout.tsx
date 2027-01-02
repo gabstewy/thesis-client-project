@@ -17,6 +17,9 @@ export default function TabLayout({
     children: React.ReactNode;
 }) {
     const { currentUrl } = useCurrentUrl();
+    const pages = group.tabs.find((tab) =>
+        tabMatchesPath(tab, currentUrl),
+    )?.pages;
 
     return (
         <div>
@@ -44,6 +47,32 @@ export default function TabLayout({
                     );
                 })}
             </nav>
+            {pages && (
+                <nav
+                    aria-label="Related pages"
+                    className="flex gap-2 overflow-x-auto px-4 pt-3 md:px-8"
+                >
+                    {pages.map((page) => {
+                        const active = tabMatchesPath(page, currentUrl);
+
+                        return (
+                            <Link
+                                key={page.title}
+                                href={page.href}
+                                aria-current={active ? 'page' : undefined}
+                                className={cn(
+                                    'rounded-full border px-3 py-1 text-sm whitespace-nowrap transition-colors',
+                                    active
+                                        ? 'border-primary bg-accent font-medium text-foreground'
+                                        : 'text-muted-foreground hover:text-foreground',
+                                )}
+                            >
+                                {page.title}
+                            </Link>
+                        );
+                    })}
+                </nav>
+            )}
             {children}
         </div>
     );

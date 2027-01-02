@@ -134,3 +134,5 @@ Client/developer decisions — changing one means editing this file first, then 
 43. **Grade texts go only to a number that the student or parent registered, confirmed by a 6-digit code, and consented to. The number typed by an admin is a school record and receives no texts. Consent can be withdrawn, and a queued text is checked again before sending.**
     Because grades are personal data and a mistyped number would send them to a stranger.
 
+44. **Ease of use comes first: closely related admin pages share one tab, menus are named for what the person does, every save is acknowledged, and steps that cannot be undone ask first.**
+    Because the client asked for ease of use across the whole system.

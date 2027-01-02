@@ -20,5 +20,13 @@ test('the admin home shows the dashboard', function () {
 
     $this->actingAs($admin)->get(route('admin.home'))
         ->assertOk()
-        ->assertInertia(fn ($page) => $page->component('dashboard'));
+        ->assertInertia(fn ($page) => $page->component('dashboard')->has('tasks', 0));
+});
+
+test('the escalation steps have their own page', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+
+    $this->actingAs($admin)->get(route('admin.escalation-steps'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component('admin/escalation-steps/index')->has('steps', 3));
 });

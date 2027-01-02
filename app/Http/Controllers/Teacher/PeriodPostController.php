@@ -13,6 +13,7 @@ use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
 
 class PeriodPostController extends Controller
 {
@@ -33,6 +34,8 @@ class PeriodPostController extends Controller
         } catch (DomainException $exception) {
             abort(403, $exception->getMessage());
         }
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Term posted. It is now waiting for admin approval.']);
 
         return back();
     }

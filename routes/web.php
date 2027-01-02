@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\GradeScaleController;
 use App\Http\Controllers\Admin\GradingPeriodController;
 use App\Http\Controllers\Admin\GradingSchemeController;
 use App\Http\Controllers\Admin\GuardianController;
+use App\Http\Controllers\Admin\HomeController as AdminHomeController;
 use App\Http\Controllers\Admin\InterventionController;
 use App\Http\Controllers\Admin\MessageTemplateController;
 use App\Http\Controllers\Admin\NotificationDeliveryController;
@@ -52,7 +53,7 @@ Route::get('dashboard', fn (Request $request) => redirect($request->user()->role
 // One group per role. "auth" = must be logged in, "role:x" = must have that role.
 // Every page added inside a group inherits both checks automatically.
 Route::middleware(['auth', 'role:admin', 'throttle:writes'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', fn () => Inertia::render('dashboard'))->name('home');
+    Route::get('/', AdminHomeController::class)->name('home');
 
     // Students. "create" is registered before "{student}" routes so it is
     // never captured as a student id/parameter.
@@ -205,6 +206,7 @@ Route::middleware(['auth', 'role:admin', 'throttle:writes'])->prefix('admin')->n
 
     // Initial grade release dates and the intervention steps.
     Route::get('release-settings', [ReleaseSettingController::class, 'index'])->name('release-settings.index');
+    Route::get('escalation-steps', [ReleaseSettingController::class, 'steps'])->name('escalation-steps');
     Route::post('release-settings', [ReleaseSettingController::class, 'store'])->name('release-settings.store');
     Route::post('release-settings/{initialRelease}/release', [ReleaseSettingController::class, 'release'])->name('release-settings.release');
     Route::patch('release-settings/steps', [ReleaseSettingController::class, 'updateSteps'])->name('release-settings.steps');
